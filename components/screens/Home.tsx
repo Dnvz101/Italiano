@@ -1,28 +1,38 @@
 'use client';
+import { useEffect, useRef } from 'react';
 import { KanaToday } from '../KanaPractice';
+import { useAccess } from '../Paywall';
 import { useStore } from '@/lib/store';
 import { useCourse } from '@/lib/nav';
-import { IMM_GOAL, currentWeek, dueList, immDay, immWeek, learnedCount, streak, today } from '@/lib/course';
+import { currentWeek, roteiro } from '@/lib/course';
 import { LEVELS, songFit, userLevel, langPt } from '@/lib/level';
-import { isComplete, modules } from '@/lib/modules';
-import { Eq } from '../Disc';
-import Icon from '../Icon';
-import HeroGreeting from '../HeroGreeting';
-import Line from '../Line';
+import { isComplete, modules, weekDone } from '@/lib/modules';
+import { scrollByY } from '@/lib/scroll';
+import { dayIcon, setSection } from '@/lib/dayplan';
+import Ic from '../icons';
+import { FitDot, Owl, Vinyl } from '../ui';
 
+/** Trilha: a semana atual vira um caminho de 7 dias; embaixo ficam todas as semanas e as suas músicas. */
 export default function Home() {
   const s = useStore();
-  const { lang, course, progress: p, phrases, songs, go, startReview } = useCourse();
-  const { due, fresh } = dueList(course, p, phrases, songs);
+  const { lang, course, progress: p, songs, go, param } = useCourse();
+  const acc = useAccess();
   const level = userLevel(course, p, s.profile.settings.level?.[lang]);
-  const studying = songs.filter((x) => (p.songs || []).includes(x.id));
   const cur = currentWeek(p);
   const w = course.weeks.find((x) => x.n === cur) || course.weeks[0];
-  const done = (p.checks[cur] || []).filter(Boolean).length;
-  const n = due.length + Math.min(fresh.length, 10);
-  const imToday = immDay(p, today());
+  const listRef = useRef<HTMLDivElement>(null);
+  const favRef = useRef<HTMLDivElement>(null);
+
+  // vindo de outra tela ("Minhas músicas" ou um módulo): desce até a lista
+  useEffect(() => {
+    const el = param?.open === 'fav' ? favRef.current : param?.open ? listRef.current : null;
+    if (el) requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
+  }, [param]);
+
   const all = s.profile.settings.music || {};
   const mp = all[lang];
+  const mine = songs.filter((x) => x.user_id === s.userId);
+  const family = songs.filter((x) => x.user_id !== s.userId);
   const have = new Set(songs.map((x) => x.title.toLowerCase()));
   const forYou = (mp?.sugg?.artists || [])
     .flatMap((a) => a.songs.map((x) => ({ ...x, artist: a.name })))
@@ -31,35 +41,156 @@ export default function Home() {
     .filter((x, i, arr) => arr.findIndex((y) => y.artist === x.artist) === i)
     .slice(0, 3);
 
-  const addImm = (m: number) => {
-    const t = today();
-    s.updateProgress(lang, (x) => ({ ...x, imm: { ...x.imm, [t]: Math.max(0, (x.imm[t] || 0) + m) } }));
-    s.markDay();
-  };
   const startWeek = (k: number) => {
+    if (acc.weekLocked(k, course.weeks)) return go('week', k);
     s.updateProgress(lang, (x) => (x.started.includes(k) ? x : { ...x, started: [...x.started, k] }));
     s.markDay();
-    go('week', k);
+    go('home');
+  };
+
+  const mods = modules(course);
+  const SongRow = ({ song }: { song: (typeof songs)[number] }) => {
+    const d = (p.checks['s:' + song.id] || []).filter(Boolean).length;
+    const owner = s.members.find((m) => m.id === song.user_id)?.name;
+    return (
+      <button className="wrow" onClick={() => go('song', song.id)}>
+        <FitDot fit={songFit(song.level, level)} size={40} />
+        <span className="wrow-t">
+          <b>{song.title}</b>
+          <span className="mut">
+            {song.artist}
+            {owner && song.user_id !== s.userId ? `, de ${owner}` : ''}
+          </span>
+        </span>
+        <span className="wrow-s">{(p.songs || []).includes(song.id) ? `${d}/7 dias` : LEVELS[song.level]}</span>
+      </button>
+    );
   };
 
   return (
     <>
-      <HeroGreeting lang={lang} hello={course.meta.hello} name={s.profile.name} />
+      <section className="unit">
+        <button className="unit-t" onClick={() => go('week', w.n)}>
+          <span>
+            Semana {w.n}
+            {w.kind === 'kana' ? '' : `, ${w.artist}`}
+          </span>
+          <h1>{w.title}</h1>
+        </button>
+        <button
+          className="unit-b"
+          aria-label="Abrir a letra e a aula da semana"
+          onClick={() => {
+            setSection('lesson');
+            go('week', w.n);
+          }}
+        >
+          <Ic name="book" size={32} />
+        </button>
+      </section>
+
+      <Path key={`${lang}-${w.n}`} onStartNext={startWeek} reveal={!param?.open} />
+
+      {lang === 'ja' && <KanaToday />}
+
+      <div ref={listRef} className="anchor">
+        {mods.map((m, mi) => {
+          const done = m.weeks.filter((x) => isComplete(p, x.n)).length;
+          return (
+            <section key={m.key} className="module">
+              <div className="module-h">
+                <h2>{mods.length > 1 ? `Módulo ${mi + 1}: ${m.name}` : m.name}</h2>
+                <span>
+                  {done} de {m.weeks.length}
+                </span>
+              </div>
+              {m.weeks.map((x) => {
+                const d = weekDone(p, x.n);
+                const locked = acc.weekLocked(x.n, course.weeks);
+                const now = x.n === cur;
+                return (
+                  <button key={x.n} className={`wrow ${now ? 'now' : ''} ${d === 7 ? 'done' : ''} ${locked ? 'locked' : ''}`} onClick={() => go('week', x.n)}>
+                    <span className="wrow-n" aria-hidden="true">
+                      {locked ? <Ic name="lock" size={20} /> : d === 7 ? <Ic name="check" size={20} /> : x.n}
+                    </span>
+                    <span className="wrow-t">
+                      <b>{x.title}</b>
+                      <span className="mut">
+                        {x.artist}
+                        {x.year ? `, ${x.year}` : ''}
+                      </span>
+                    </span>
+                    <span className="wrow-s">
+                      {locked ? (acc.tester ? 'conta de teste' : 'bloqueada') : d === 7 ? 'concluída' : p.started.includes(x.n) ? `${d}/7 dias` : x.level}
+                    </span>
+                  </button>
+                );
+              })}
+            </section>
+          );
+        })}
+      </div>
+
+      <section ref={favRef} className="module anchor">
+        <div className="module-h">
+          <h2>Minhas músicas</h2>
+          <span>{mine.length || ''}</span>
+        </div>
+        {!mine.length && <p className="mut">Traga uma música que você ama: a IA mede o nível e monta a aula. Seu nível agora: {LEVELS[level]}.</p>}
+        {mine.map((x) => (
+          <SongRow key={x.id} song={x} />
+        ))}
+        <button className="btn ghost" onClick={() => go('songs')}>
+          <Ic name="musicplus" size={22} /> Adicionar uma música
+        </button>
+        {family.length > 0 && (
+          <>
+            <h3 className="sub-h">Da família</h3>
+            {family.map((x) => (
+              <SongRow key={x.id} song={x} />
+            ))}
+          </>
+        )}
+      </section>
+
+      {forYou.length > 0 && (
+        <section className="module">
+          <div className="module-h">
+            <h2>Para você</h2>
+            <button className="link" onClick={() => go('taste')}>
+              Ver todas
+            </button>
+          </div>
+          {forYou.map((x) => (
+            <div key={x.artist + x.title} className="wrow">
+              <FitDot fit={songFit(x.level, level)} size={40} />
+              <span className="wrow-t">
+                <b>{x.title}</b>
+                <span className="mut">{x.artist}</span>
+              </span>
+              <button className="btn sm" onClick={() => go('songs', { title: x.title, artist: x.artist, auto: true })}>
+                Estudar
+              </button>
+            </div>
+          ))}
+        </section>
+      )}
+
       {!mp?.sugg && !mp?.skipped && (
-        <div className="card invite pop">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="invite-img" src="/illustrations/vinil.webp" alt="" width={72} height={72} />
-          <h3>Que tipo de música você curte?</h3>
-          <p style={{ marginTop: 0 }}>
-            Conte seus estilos e artistas favoritos (podem ser brasileiros) e o app acha músicas em{' '}
-            {langPt(lang)} com a mesma vibe, no seu nível.
-          </p>
+        <div className="card tint invite">
+          <Owl pose="apontando" size={84} />
+          <div>
+            <h3>Que tipo de música você curte?</h3>
+            <p>
+              Conte seus artistas favoritos, até os brasileiros, e o app acha músicas em {langPt(lang)} com a mesma vibe.
+            </p>
+          </div>
           <div className="row">
-            <button className="btn sm" onClick={() => go('taste')}>
-              Montar meu perfil musical
+            <button className="btn" onClick={() => go('taste')}>
+              Montar perfil
             </button>
             <button
-              className="btn ghost sm"
+              className="btn ghost"
               onClick={() => s.setSetting('music', { ...all, [lang]: { genres: [], artists: [], eras: [], ...mp, skipped: true } })}
             >
               Agora não
@@ -67,182 +198,106 @@ export default function Home() {
           </div>
         </div>
       )}
-
-      <button className="card ar-cta" onClick={() => go('explore')}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="ar-cta-img" src="/illustrations/camera.webp" alt="" width={64} height={62} />
-        <span className="ar-cta-t">
-          <b>Explorar com a câmera</b>
-          <span className="mut">Aponte para as coisas da casa e veja o nome em {langPt(lang)}</span>
-        </span>
-        <span className="ar-cta-go" aria-hidden="true">
-          <Line name="arrow" size={22} stroke={2.4} />
-        </span>
-      </button>
-
-      <div className="stats">
-        <div className="stat st-green">
-          <span className="st-ic">
-            <Line name="calendar" />
-          </span>
-          <b>{streak(s.days)}</b>
-          <span>{streak(s.days) === 1 ? 'dia seguido' : 'dias seguidos'}</span>
-        </div>
-        <button className="stat st-blue" onClick={() => startReview(!n)}>
-          <span className="st-ic">
-            <Line name="cards" />
-          </span>
-          <b>{n}</b>
-          <span>cards hoje</span>
-        </button>
-        <div className="stat st-purple">
-          <span className="st-ic">
-            <Line name="brain" />
-          </span>
-          <b>{learnedCount(p)}</b>
-          <span>firmes na memória</span>
-        </div>
-      </div>
-
-      {lang === 'ja' && <KanaToday />}
-
-      <div className="card">
-        <div className="mut now-label">
-          <Eq /> Tocando agora: semana {cur}, {w.level.toLowerCase()}
-        </div>
-        <h3 className="now-t">
-          {w.kind === 'kana' ? <span className="now-kana">{w.deck === 'kk' ? 'ア' : 'あ'}</span> : <Line name="note" size={22} />}{' '}
-          <span>{w.title}</span> <small>— {w.artist}</small>
-        </h3>
-        <div className="prog now-prog">
-          <i style={{ transform: `scaleX(${Math.max(done / 7, 0.02)})` }} />
-        </div>
-        <div className="mut" style={{ marginBottom: 12 }}>
-          Roteiro: {done}/7 dias
-        </div>
-        <button className="btn now-btn" onClick={() => go('week', cur)}>
-          <Line name="play" size={18} />
-          <span>Continuar semana {cur}</span>
-          <Line name="arrow" size={20} stroke={2.4} />
-        </button>
-      </div>
-
-      <div className="card shelf">
-        <button className="shelf-head" onClick={() => go('weeks')}>
-          <Line name="book" size={24} />
-          <b>Sua estante</b>
-          <Line name="chevron" size={20} />
-        </button>
-        {modules(course).map((m, i, all) => {
-          const done = m.weeks.filter((w) => isComplete(p, w.n)).length;
-          return (
-            <button key={m.key} className="shelf-row" onClick={() => go('weeks', { open: m.key })}>
-              <span className="shelf-dot" aria-hidden="true" />
-              <span className="shelf-t">
-                <b>{all.length > 1 ? `Módulo ${i + 1}: ${m.name}` : m.name}</b>
-                <span className="disc-bar" aria-hidden="true">
-                  <i style={{ transform: `scaleX(${done / m.weeks.length})` }} />
-                </span>
-              </span>
-              <span className="mut">
-                {done}/{m.weeks.length}
-              </span>
-            </button>
-          );
-        })}
-        <button className="shelf-row fav" onClick={() => go('weeks', { open: 'fav' })}>
-          <span className="shelf-dot" aria-hidden="true" />
-          <span className="shelf-t">
-            <b>Minhas favoritas</b>
-            <span className="mut">
-              {(() => {
-                const mine = songs.filter((x) => x.user_id === s.userId);
-                const list = studying.length ? studying : mine;
-                return list.length
-                  ? list.map((x) => `${songFit(x.level, level).emoji} ${x.title}`).join('   ')
-                  : `Traga uma música que você ama (seu nível: ${LEVELS[level]})`;
-              })()}
-            </span>
-          </span>
-          <span className="mut">{songs.filter((x) => x.user_id === s.userId).length}</span>
-        </button>
-      </div>
-
-      {forYou.length > 0 && (
-        <div className="card">
-          <h3 className="ih"><Icon name="perfil-musical" size={28} /> Para você</h3>
-          {forYou.map((x) => {
-            const f = songFit(x.level, level);
-            return (
-              <div key={x.artist + x.title} className="tsong">
-                <span className="tfit" title={f.title}>
-                  {f.emoji}
-                </span>
-                <div className="t">
-                  <b>{x.title}</b>
-                  <div className="mut">{x.artist}</div>
-                </div>
-                <button className="btn sm tstudy" onClick={() => go('songs', { title: x.title, artist: x.artist, auto: true })}>
-                  ⭐ Estudar
-                </button>
-              </div>
-            );
-          })}
-          <button className="link" onClick={() => go('taste')} style={{ marginTop: 6 }}>
-            Ver todas as sugestões →
-          </button>
-        </div>
-      )}
-
-      <div className="card">
-        <h3 className="ih"><Icon name="imersao" size={28} /> Imersão de hoje</h3>
-        <p className="mut" style={{ marginTop: 0 }}>
-          Séries, podcasts, vídeos ou música de fundo, sem se preocupar em entender tudo. Meta: {IMM_GOAL} min/dia.
-        </p>
-        <div className="prog">
-          <i style={{ transform: `scaleX(${Math.min(1, imToday / IMM_GOAL)})` }} />
-        </div>
-        <div className="mut" style={{ marginBottom: 10 }}>
-          Hoje: <b>{imToday} min</b> · Últimos 7 dias: <b>{Math.round(immWeek(p) / 6) / 10} h</b>
-        </div>
-        <div className="row">
-          {[10, 20, 30].map((m) => (
-            <button key={m} className="btn ghost sm" onClick={() => addImm(m)}>
-              +{m}
-            </button>
-          ))}
-          <button className="btn ghost sm" onClick={() => addImm(-10)}>
-            −10
-          </button>
-        </div>
-        <button className="btn ghost sm" style={{ marginTop: 8, width: '100%' }} onClick={() => go('method')}>
-          O que assistir/ouvir?
-        </button>
-      </div>
-
-      <div className="card">
-        <h3>🃏 Revisão de hoje</h3>
-        <p className="mut">
-          {n
-            ? `${due.length} para revisar e ${Math.min(fresh.length, 10)} novos.`
-            : 'Tudo em dia! Volte amanhã ou faça uma revisão extra.'}
-        </p>
-        <button className={`btn ${n ? '' : 'ghost'}`} onClick={() => startReview(!n)}>
-          {n ? 'Revisar agora' : 'Revisão extra'}
-        </button>
-      </div>
-
-      {done === 7 && cur < course.weeks.length && !p.started.includes(cur + 1) && (
-        <div className="card pop">
-          <h3>🎉 Semana {cur} completa!</h3>
-          <button className="btn" onClick={() => startWeek(cur + 1)}>
-            Começar semana {cur + 1}
-          </button>
-        </div>
-      )}
-      <p className="mut" style={{ textAlign: 'center' }}>
-        Dica: ouvir um pouco todo dia vale mais que muito num dia só.
-      </p>
     </>
+  );
+}
+
+const X = [0, -58, 0, 58, 0, -58, 0]; // desvio de cada dia em relação ao centro
+const PITCH = 80;
+const POP = 142; // espaço do cartão "Começar"
+
+/** O caminho de 7 dias da semana atual. */
+function Path({ onStartNext, reveal }: { onStartNext: (n: number) => void; reveal: boolean }) {
+  const pop = useRef<HTMLDivElement>(null);
+  // dia atual lá embaixo: já abre com o botão "Começar" à vista
+  useEffect(() => {
+    if (!reveal) return;
+    const t = setTimeout(() => {
+      const r = pop.current?.getBoundingClientRect();
+      const limit = document.querySelector('.tabbar')?.getBoundingClientRect().top || window.innerHeight;
+      if (r && r.bottom > limit - 20) scrollByY(r.bottom - limit + 20);
+    }, 80);
+    return () => clearTimeout(t);
+  }, [reveal]);
+  const s = useStore();
+  const { course, progress: p, go } = useCourse();
+  const cur = currentWeek(p);
+  const w = course.weeks.find((x) => x.n === cur) || course.weeks[0];
+  const plan = w.days || roteiro(course);
+  const checks = p.checks[w.n] || [];
+  const next = plan.findIndex((_, i) => !checks[i]); // -1 = semana completa
+  const at = next < 0 ? plan.length - 1 : next;
+  const y = (i: number) => 44 + i * PITCH + (i > at ? POP : 0);
+  const height = y(plan.length - 1) + 48 + (next < 0 || at === plan.length - 1 ? POP : 0);
+  const seg = (a: number, b: number) => {
+    const [xa, xb, ya, yb] = [180 + X[a], 180 + X[b], y(a), y(b)];
+    const m = (ya + yb) / 2;
+    return `M${xa} ${ya}C${xa} ${m} ${xb} ${m} ${xb} ${yb}`;
+  };
+  // a coruja fica no vão ao lado do dia 4; se o cartão estiver logo acima, vai para o vão do dia 6
+  const owlAt = at === 2 ? 5 : 3;
+  const first = (s.profile.name || '').trim().split(/\s+/)[0] || '';
+  const hi = `${course.meta.hello}, ${first.charAt(0).toUpperCase() + first.slice(1)}!`;
+  const nextWeek = course.weeks.find((x) => x.n === w.n + 1);
+
+  return (
+    <div className="path" style={{ height }}>
+      <svg width="360" height={height} viewBox={`0 0 360 ${height}`} aria-hidden="true">
+        {plan.slice(1).map((_, i) => (
+          <path key={i} className={checks[i] && (checks[i + 1] || i + 1 === next) ? 'on' : ''} d={seg(i, i + 1)} />
+        ))}
+      </svg>
+      <div className="path-vinyl" style={{ top: y(1) - 84 }}>
+        <Vinyl size={168} spin />
+      </div>
+      <div className={`path-owl ${X[owlAt] > 0 ? 'left' : 'right'}`} style={{ top: y(owlAt) - 98 }}>
+        <span className="path-hi">{hi}</span>
+        <Owl size={108} />
+      </div>
+      {plan.map((d, i) => {
+        const done = !!checks[i];
+        const now = i === next;
+        return (
+          <button
+            key={i}
+            className={`node ${done ? 'done' : ''} ${now ? 'now' : ''}`}
+            style={{ top: y(i), left: `calc(50% + ${X[i]}px)` }}
+            aria-label={`Dia ${i + 1}, ${d[0]}${done ? ', concluído' : now ? ', próximo' : ''}`}
+            onClick={() => go('day', { n: w.n, i })}
+          >
+            <Ic name={done ? 'check' : dayIcon(i, w)} size={30} />
+          </button>
+        );
+      })}
+      <div ref={pop} className="path-pop" style={{ top: y(at) + 54, ['--x' as any]: `${X[at]}px` }}>
+        {next >= 0 ? (
+          <>
+            <div className="path-pop-h">
+              <h2>{plan[next][0]}</h2>
+              <span>Dia {next + 1} de 7</span>
+            </div>
+            <button className="btn" onClick={() => go('day', { n: w.n, i: next })}>
+              Começar
+            </button>
+          </>
+        ) : (
+          <>
+            <div className="path-pop-h">
+              <h2>{nextWeek ? `Semana ${w.n} completa` : 'Trilha completa'}</h2>
+              <span>7 de 7</span>
+            </div>
+            {nextWeek ? (
+              <button className="btn gold" onClick={() => onStartNext(nextWeek.n)}>
+                Começar a semana {nextWeek.n}
+              </button>
+            ) : (
+              <button className="btn" onClick={() => go('songs')}>
+                Trazer uma música minha
+              </button>
+            )}
+          </>
+        )}
+      </div>
+    </div>
   );
 }

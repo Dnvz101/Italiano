@@ -5,11 +5,12 @@ import { useCourse } from '@/lib/nav';
 import { isCjk, loadBest, saveBest, scoreLine, useShadowRec, words, type WordHit } from '@/lib/shadow';
 import { ro } from '@/lib/kana';
 import Jt from './Jt';
+import Ic from './icons';
 
 type Line = { t: string; ai?: string; kana?: string };
 
 const verdict = (n: number) =>
-  n >= 90 ? 'Perfeito! 🎉' : n >= 70 ? 'Muito bom!' : n >= 40 ? 'Quase lá, repita mais uma.' : 'Ouça de novo, devagar 🐢, e repita.';
+  n >= 90 ? 'Perfeito!' : n >= 70 ? 'Muito bom!' : n >= 40 ? 'Quase lá, repita mais uma.' : 'Ouça de novo, devagar, e repita.';
 const tone = (n: number) => (n >= 90 ? 'ok' : n >= 60 ? 'mid' : 'low');
 
 /**
@@ -163,14 +164,14 @@ export default function Shadow({
         aria-live="polite"
       >
         {phase === 'model'
-          ? '🔊 Ouça…'
+          ? 'Ouça…'
           : rec.state === 'stt'
-            ? '⏳ Avaliando sua pronúncia…'
+            ? 'Avaliando sua pronúncia…'
             : phase === 'rec'
-              ? '⏺ Repita agora · toque para parar'
+              ? 'Repita agora (toque para parar)'
               : take
-                ? '🔁 Ouvir e repetir de novo'
-                : '▶️ Ouvir e repetir'}
+                ? 'Ouvir e repetir de novo'
+                : 'Ouvir e repetir'}
       </button>
       {phase === 'rec' && rec.state === 'rec' && (
         <div className="sh-bar" aria-hidden="true">
@@ -180,13 +181,13 @@ export default function Shadow({
 
       <div className="row sh-row">
         <label className="switch">
-          <input type="checkbox" checked={slow} onChange={(e) => setSlow(e.target.checked)} /> 🐢 Devagar
+          <input type="checkbox" checked={slow} onChange={(e) => setSlow(e.target.checked)} /> Devagar
         </label>
         <button className="btn ghost sm" onClick={() => speak(line.t, rate)} disabled={phase === 'rec'}>
-          🔊 Só ouvir
+          <Ic name="speaker" size={18} /> Só ouvir
         </button>
         <button className="btn ghost sm" onClick={record} disabled={phase === 'rec' || phase === 'model' || !rec.ready || !rec.supported}>
-          🎙️ Só gravar
+          <Ic name="mic" size={18} /> Só gravar
         </button>
       </div>
 
@@ -211,10 +212,10 @@ export default function Shadow({
           {take.url && (
             <div className="row">
               <button className="btn ghost sm" onClick={() => playMine()}>
-                ▶️ Minha voz
+                <Ic name="play" size={16} /> Minha voz
               </button>
               <button className="btn ghost sm" onClick={compareBoth}>
-                🎧 Modelo + eu
+                <Ic name="fones" size={18} /> Modelo + eu
               </button>
             </div>
           )}
@@ -256,7 +257,7 @@ export default function Shadow({
         })}
       </div>
       <p className="mut sh-tip">
-        Dica: não leia, <b>imite</b>. Copie o ritmo, a melodia e onde a voz sobe e desce. Primeiro com 🐢, depois na velocidade
+        Dica: não leia, <b>imite</b>. Copie o ritmo, a melodia e onde a voz sobe e desce. Primeiro devagar, depois na velocidade
         normal, depois cantando junto com a música.
       </p>
     </div>

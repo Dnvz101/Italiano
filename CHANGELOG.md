@@ -1,5 +1,19 @@
 # Histórico de versões — Ascolto em Família
 
+## v35.0 — 2026-12-23 · Visual novo no app inteiro
+- **Trilha nova:** Início e Trilha viraram uma tela só. A semana atual é um caminho de 7 dias com um botão "Começar"; embaixo ficam todas as semanas, as suas músicas e as sugestões.
+- **Atividade do dia:** cada dia abre numa tela própria, com a explicação e os atalhos certos (letra, cards, shadowing, frase). Concluir mostra uma comemoração. Na escuta passiva, os minutos entram sozinhos na imersão.
+- **Aula:** um passo por vez (tema, trechos, sons, curiosidades), com Associe, Memorize e Expanda. O app lembra onde você parou.
+- **Professor:** agora é a coruja, em tela cheia.
+- **Menu:** 5 abas (Trilha, Cards, Conversa, Jogo, Mais). Câmera, frases, perfil musical, imersão, método, idiomas, ajustes e painel ficam em Mais.
+- **Um padrão só:** azul como cor principal, dourado para progresso, uma família de ícones (Phosphor), nenhum emoji. A folha de estilo foi reescrita do zero. O japonês continua vermelho.
+- Saíram os banners, vídeos e ilustrações antigos.
+- Sem mudança no banco, na IA nem nas variáveis da Vercel.
+
+## v34.2 — 2026-10-24 · "Só o refrão" mais esperto
+- Corrigido: em músicas sem refrão de verdade (ex.: Bohemian Rhapsody), o modo "Só o refrão" escolhia uma única linha repetida, às vezes em outra escrita (o "Bismillah" em árabe que vem na letra), e escondia o resto da música.
+- Agora só conta como refrão a linha que está no idioma estudado e tem pelo menos 3 palavras (no japonês, 4 caracteres). Se sobrar menos de 2 linhas, o app não oferece o modo refrão e mostra a música inteira.
+
 ## v34.1 — 2026-10-24 · Tradução de letras mais firme
 - Corrigido o "Resposta inesperada da IA" ao traduzir letras (apareceu no inglês). A IA agora recebe só as linhas diferentes (o refrão repetido vai uma vez só): menos texto, mais rápido e mais barato.
 - Se a IA falhar com a letra inteira, o app tenta de novo sozinho em pedaços menores. Se algum pedaço ainda falhar, só aquelas linhas ficam em branco (o app avisa quantas) em vez de perder tudo.

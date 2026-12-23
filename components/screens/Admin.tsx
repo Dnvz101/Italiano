@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/client';
 import { useStore } from '@/lib/store';
 import { useApp } from '@/lib/nav';
 import { LANGS } from '@/lib/langs';
+import { Head } from '../ui';
 import {
   costUsd,
   mergeLimits,
@@ -36,19 +37,19 @@ type U = {
 type Use = { user_id: string; day: string; kind: string; model: string; calls: number; input_tokens: number; output_tokens: number; cost_usd: number | null };
 
 const KINDS: Record<string, string> = {
-  chat: '💬 Conversa',
-  tutor: '🧑‍🏫 Professor (Me explica)',
-  stt: '🎙️ Pronúncia (Gemini)',
-  translate: '🌐 Tradução de letras',
-  'full-lesson': '🎓 Aula completa',
-  'analyze-song': '🎵 Análise de música',
-  'music-profile': '🎧 Perfil musical',
+  chat: 'Conversa',
+  tutor: 'Professor (Me explica)',
+  stt: 'Pronúncia (Gemini)',
+  translate: 'Tradução de letras',
+  'full-lesson': 'Aula completa',
+  'analyze-song': 'Análise de música',
+  'music-profile': 'Perfil musical',
 };
 const TABS = [
-  ['geral', '📊 Geral'],
-  ['users', '👥 Usuários'],
-  ['ia', '🤖 Gastos IA'],
-  ['limits', '☕ Planos'],
+  ['geral', 'Geral'],
+  ['users', 'Usuários'],
+  ['ia', 'Gastos IA'],
+  ['limits', 'Planos'],
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
@@ -135,10 +136,7 @@ export default function Admin() {
 
   const head = (
     <>
-      <button className="btn ghost sm" onClick={() => go('settings')}>
-        ← Voltar
-      </button>
-      <h2 style={{ marginTop: 12 }}>🛠️ Painel</h2>
+      <Head onBack={() => go('more')} title="Painel" />
       <div className="seg adm-tabs" role="tablist">
         {TABS.map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
@@ -205,7 +203,7 @@ export default function Admin() {
         <>
           {users.some((u) => u.requested_at && u.plan === 'tester') && (
             <button className="card adm-alert" onClick={() => { setFlt('req'); setTab('users'); }}>
-              🙋 <b>{users.filter((u) => u.requested_at && u.plan === 'tester').length}</b> pedido(s) de liberação esperando. Toque para ver.
+              <b>{users.filter((u) => u.requested_at && u.plan === 'tester').length}</b> pedido(s) de liberação esperando. Toque para ver.
             </button>
           )}
           <div className="stats adm-stats">
@@ -233,8 +231,8 @@ export default function Admin() {
               <span>Sobra estimada (sem taxas da loja/pagamento e da Vercel)</span>
               <b className={revenue - costJpy < 0 ? 'neg' : ''}>{yen(revenue - costJpy)}</b>
             </div>
-            <p className="mut" style={{ marginBottom: 0 }}>
-              Custos estimados pelos tokens × preço de cada modelo (edite os preços em 🤖 Gastos IA).
+            <p className="mut">
+              Custos estimados pelos tokens × preço de cada modelo (edite os preços em Gastos IA).
             </p>
           </div>
           <div className="card">
@@ -251,7 +249,7 @@ export default function Admin() {
             {month.length ? bars(group(month, (r) => r.kind), (k) => KINDS[k] || k) : <p className="mut">Nada ainda.</p>}
           </div>
           <button className="btn ghost sm" onClick={load}>
-            ↻ Atualizar
+            Atualizar
           </button>
         </>
       )}
@@ -357,7 +355,7 @@ function UserRow({ u, usd: spent, calls, fx, sb, onSaved }: { u: U; usd: number;
           <span className="mut">{u.email || 'sem e-mail'}</span>
           {(u.anonymous || (u.requested_at && u.plan === 'tester')) && (
             <span>
-              {u.requested_at && u.plan === 'tester' && <span className="adm-req">🙋 pediu liberação</span>}
+              {u.requested_at && u.plan === 'tester' && <span className="adm-req">pediu liberação</span>}
               {u.anonymous && <span className="adm-anon">anônimo</span>}
             </span>
           )}
@@ -395,7 +393,7 @@ function UserRow({ u, usd: spent, calls, fx, sb, onSaved }: { u: U; usd: number;
           </p>
           <div className="row">
             <button className="btn sm" disabled={busy} onClick={() => quick('free')}>
-              ⬆ Liberar (conta normal)
+              Liberar (conta normal)
             </button>
             <button className="btn ghost sm" disabled={busy} onClick={() => quick('vip')}>
               Família / VIP
@@ -407,8 +405,8 @@ function UserRow({ u, usd: spent, calls, fx, sb, onSaved }: { u: U; usd: number;
         <label>Plano (troque e toque em Salvar)</label>
         <select value={plan} onChange={(e) => setPlan(e.target.value as Plan['plan'])}>
           <option value="free">Grátis</option>
-          <option value="tester">Teste 🧪</option>
-          <option value="apoiador">Apoiador ☕</option>
+          <option value="tester">Teste</option>
+          <option value="apoiador">Apoiador</option>
           <option value="vip">Família / VIP</option>
         </select>
         <label>Válido até (vazio = sem data)</label>
@@ -444,7 +442,7 @@ function LimitsForm({ limits, sb, onSaved }: { limits: Limits; sb: any; onSaved:
       <label className="switch">
         <input type="checkbox" checked={v.enabled} onChange={(e) => setV({ ...v, enabled: e.target.checked })} /> Ligar os limites
       </label>
-      <p className="mut" style={{ marginTop: 0 }}>
+      <p className="mut">
         Desligado, todo mundo usa tudo (como hoje). Você e quem estiver como Apoiador ou VIP nunca têm limite.
       </p>
       <label>Semanas liberadas por idioma</label>

@@ -6,7 +6,7 @@ import type { StudyCard } from './types';
 
 export type Deck = 'main' | 'kh' | 'kk' | 'kj';
 export const JDECKS: { id: Deck; label: string; short: string }[] = [
-  { id: 'main', label: '🗂️ Músicas', short: 'Músicas' },
+  { id: 'main', label: 'Músicas', short: 'Músicas' },
   { id: 'kh', label: 'あ Hiragana', short: 'Hiragana' },
   { id: 'kk', label: 'ア Katakana', short: 'Katakana' },
   { id: 'kj', label: '漢 Kanji', short: 'Kanji' },

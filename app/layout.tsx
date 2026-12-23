@@ -13,9 +13,9 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   interactiveWidget: 'resizes-content',
-  colorScheme: 'light dark',
+  colorScheme: 'light',
   // cor da barra de status = cor do cabeçalho (não a cor da marca)
-  themeColor: '#f7faf9',
+  themeColor: '#ffffff',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

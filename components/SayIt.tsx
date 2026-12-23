@@ -1,6 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
 import { useCourse } from '@/lib/nav';
+import Ic from './icons';
 import { norm, scoreLine, useShadowRec, words, type WordHit } from '@/lib/shadow';
 
 /** Nota para uma fala curta. Com `accept`, qualquer forma aceita conta 100% (ex.: "acca" ou "H"). */
@@ -83,10 +84,10 @@ export default function SayIt({
     <div className={`sayit ${compact ? 'compact' : ''}`}>
       <div className="sayit-row">
         <button className="spk" onClick={() => speak(say)} aria-label={`Ouvir ${say}`}>
-          🔊
+          <Ic name="speaker" size={20} />
         </button>
         <button className="spk slow" onClick={() => speak(say, 0.55)} aria-label="Ouvir devagar">
-          🐢
+          Devagar
         </button>
         <button
           className={`btn sm sayit-go ${phase === 'rec' ? 'rec' : ''}`}
@@ -94,12 +95,12 @@ export default function SayIt({
           disabled={busy || !rec.ready || !rec.supported}
         >
           {phase === 'model'
-            ? '🔊 Ouça…'
+            ? 'Ouça…'
             : rec.state === 'stt'
-              ? '⏳ Avaliando…'
+              ? 'Avaliando…'
               : phase === 'rec'
-                ? '⏺ Fale agora'
-                : '🎙️ Repetir'}
+                ? 'Fale agora'
+                : 'Repetir'}
         </button>
         {res?.score != null ? (
           <span className={`sayit-score ${tone(res.score)}`}>{res.score}%</span>
@@ -120,7 +121,7 @@ export default function SayIt({
           )}
           {res.url && (
             <button className="link" onClick={playMine}>
-              ▶️ minha voz
+              ouvir minha voz
             </button>
           )}
         </div>

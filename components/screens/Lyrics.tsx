@@ -7,7 +7,9 @@ import Spk from '../Spk';
 import LyricsSearch from '../LyricsSearch';
 import Shadow from '../Shadow';
 import AiProgress from '../AiProgress';
-import Icon from '../Icon';
+import Ic from '../icons';
+import { OkNote } from '../ui';
+import { takeLyricsMode } from '@/lib/dayplan';
 import { requestLesson, requestTranslation } from '@/lib/lesson';
 import { hasJa, ro } from '@/lib/kana';
 import Jt from '../Jt';
@@ -54,7 +56,7 @@ export default function Lyrics({
   };
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
-  const [mode, setMode] = useState<'ex' | 'read' | 'shadow'>('ex');
+  const [mode, setMode] = useState<'ex' | 'read' | 'shadow'>(() => takeLyricsMode() || 'ex');
   const readMode = mode === 'read';
   const [shadowAt, setShadowAt] = useState(-1);
   const [busy, setBusy] = useState(false);
@@ -96,7 +98,7 @@ export default function Lyrics({
     // aula: se já existe uma publicada para esta semana, todo mundo usa ela
     const needLesson = (!saved.lesson || changed) && !sh?.lesson;
     if (!needTr && !needLesson) {
-      if (sh?.lesson || sh?.lines) setPrepMsg({ ok: true, text: '✅ Tradução e aula prontas!' });
+      if (sh?.lesson || sh?.lines) setPrepMsg({ ok: true, text: 'Tradução e aula prontas.' });
       return;
     }
     setPrepMsg(null);
@@ -122,7 +124,7 @@ export default function Lyrics({
         ? { ok: false, text: `Não deu para preparar tudo (${errs.join('; ')}). Tente de novo pelos botões.` }
         : {
             ok: true,
-            text: needLesson ? '✅ Tradução e aula prontas! A aula completa está na aba 🎓 Aula.' : '✅ Tradução pronta!',
+            text: needLesson ? 'Tradução e aula prontas. A aula completa está na aba Aula.' : 'Tradução pronta.',
           }
     );
   };
@@ -138,9 +140,13 @@ export default function Lyrics({
       }
     />
   ) : prepMsg ? (
-    <p className={prepMsg.ok ? 'prep-ok' : 'err'} role="status">
-      {prepMsg.text}
-    </p>
+    prepMsg.ok ? (
+      <OkNote>{prepMsg.text}</OkNote>
+    ) : (
+      <p className="err" role="status">
+        {prepMsg.text}
+      </p>
+    )
   ) : null;
 
   const toggle = (i: number) => {
@@ -180,15 +186,15 @@ export default function Lyrics({
   if (!row && !editing && pubShared?.lines?.some((l) => l.t))
     return (
       <div className="card">
-        <p className="mut" style={{ margin: 0 }}>Carregando a letra…</p>
+        <p className="mut">Carregando a letra…</p>
       </div>
     );
 
   if (!row || editing)
     return (
       <div className="card">
-        <h3 className="ih"><Icon name="letra" size={28} /> Letra bilíngue</h3>
-        <p className="mut" style={{ marginTop: 0 }}>
+        <h2 className="h-card">Letra bilíngue</h2>
+        <p className="mut">
           Busque automaticamente ou cole a letra aqui. O app separa linha por linha. A letra fica visível só para a sua
           família.
         </p>
@@ -196,7 +202,7 @@ export default function Lyrics({
         <textarea rows={8} placeholder="Cole a letra aqui..." value={draft} onChange={(e) => setDraft(e.target.value)} />
         <div className="row" style={{ marginTop: 10 }}>
           <button className="btn sm" onClick={save} disabled={!draft.trim()}>
-            {prepare ? '✨ Salvar e preparar a aula' : 'Salvar letra'}
+            {prepare ? 'Salvar e preparar a aula' : 'Salvar letra'}
           </button>
           {row && (
             <button className="btn ghost sm" onClick={() => setEditing(false)}>
@@ -211,7 +217,7 @@ export default function Lyrics({
       </div>
     );
 
-  const chorusIdx = new Set(chorusLines(row.lines.map((l) => l.t)));
+  const chorusIdx = new Set(chorusLines(row.lines.map((l) => l.t), lang));
   const focus = chorus && chorusIdx.size > 0;
   const total = row.lines.filter((l) => l.t).length;
   const mine = row.lines.filter((l) => l.t && answers[l.t]).length;
@@ -220,17 +226,17 @@ export default function Lyrics({
 
   return (
     <div className="card">
-      <h3 className="ih"><Icon name="letra" size={28} /> Letra bilíngue</h3>
+      <h2 className="h-card">Letra bilíngue</h2>
       {prepBox}
       <div className="seg">
         <button className={mode === 'ex' ? 'on' : ''} onClick={() => setMode('ex')}>
-          ✍️ Exercício
+          Exercício
         </button>
         <button className={mode === 'read' ? 'on' : ''} onClick={() => setMode('read')}>
-          📖 Leitura
+          Leitura
         </button>
         <button className={mode === 'shadow' ? 'on' : ''} onClick={() => setMode('shadow')}>
-          <Icon name="shadowing" size={18} /> Shadowing
+          Shadowing
         </button>
       </div>
       <p className="mut">
@@ -243,14 +249,14 @@ export default function Lyrics({
           'A letra com a tradução da IA embaixo de cada linha.'
         ) : (
           <>
-            Digite a sua tradução de cada linha. Na dúvida, toque em 👁️ para ver a da IA. <b>{mine}/{total}</b> linhas
+            Digite a sua tradução de cada linha. Na dúvida, toque no olho para ver a da IA. <b>{mine}/{total}</b> linhas
             traduzidas por você.
           </>
         )}
       </p>
       {chorusIdx.size > 0 && (
         <label className="switch">
-          <input type="checkbox" checked={chorus} onChange={(e) => setChorus(e.target.checked)} /> 🎯 Só o refrão (
+          <input type="checkbox" checked={chorus} onChange={(e) => setChorus(e.target.checked)} /> Só o refrão (
           {chorusIdx.size === 1 ? '1 linha que se repete' : `${chorusIdx.size} linhas que se repetem`})
         </label>
       )}
@@ -266,7 +272,7 @@ export default function Lyrics({
       <>
       <div className="row" style={{ marginBottom: 6 }}>
         <button className={`btn ${hasAi ? 'ghost' : ''} sm`} onClick={aiTranslate} disabled={busy}>
-          {busy ? 'Traduzindo...' : hasAi ? '✨ Refazer IA' : '✨ Gerar tradução da IA'}
+          <Ic name="sparkle" size={18} /> {busy ? 'Traduzindo…' : hasAi ? 'Refazer tradução' : 'Traduzir com a IA'}
         </button>
         <button className="btn ghost sm" onClick={startEdit}>
           Editar letra
@@ -275,12 +281,12 @@ export default function Lyrics({
       {s.isAdmin && isCourseWeek && (
         <button className="btn ghost sm pub-all" onClick={publishAll} disabled={pub === 'busy'}>
           {pub === 'ok'
-            ? '✓ Publicado para todos'
+            ? 'Publicado para todos'
             : pub === 'busy'
               ? 'Publicando…'
               : pubShared?.lines
-                ? '📤 Publicar de novo para todos (letra, tradução e aula)'
-                : '📤 Publicar para todos (letra, tradução e aula)'}
+                ? 'Publicar de novo para todos (letra, tradução e aula)'
+                : 'Publicar para todos (letra, tradução e aula)'}
         </button>
       )}
       {busy && (
@@ -303,8 +309,8 @@ export default function Lyrics({
                 {ja && (l.kana || hasJa(l.t)) && <small className="ly-ro">{ro(l.kana || l.t) || l.kana}</small>}
               </span>
               {!readMode && (
-                <button className="spk" onClick={() => toggle(i)} aria-label="Ver tradução da IA">
-                  {open ? '🙈' : '👁️'}
+                <button className="spk" onClick={() => toggle(i)} aria-label={open ? 'Esconder tradução' : 'Ver tradução da IA'}>
+                  <Ic name={open ? 'eyeoff' : 'eye'} size={20} />
                 </button>
               )}
               <button
@@ -315,10 +321,10 @@ export default function Lyrics({
                 }}
                 aria-label="Repetir esta linha (shadowing)"
               >
-                🎙️
+                <Ic name="stage" size={20} />
               </button>
               <button className="spk" onClick={() => lineCard(i)} aria-label="Virar card">
-                ➕
+                <Ic name="plus" size={20} />
               </button>
             </div>
             {readMode ? (
@@ -337,7 +343,6 @@ export default function Lyrics({
                 />
                 {open && (
                   <div className="lyai">
-                    🤖{' '}
                     {l.ai || (
                       <>
                         ainda não gerada ·{' '}

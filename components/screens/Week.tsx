@@ -1,7 +1,5 @@
 'use client';
 import Paywall, { useAccess } from '../Paywall';
-import { banner, langPt } from '@/lib/langs';
-import { furiHtml } from '@/lib/kana';
 import Jt from '../Jt';
 import { useStore } from '@/lib/store';
 import { useCourse } from '@/lib/nav';
@@ -11,8 +9,10 @@ import { moduleOfWeek, modules } from '@/lib/modules';
 import Lyrics from './Lyrics';
 import FullLessonCard from '../FullLessonCard';
 import SectionTabs, { useSection } from '../SectionTabs';
-import Icon from '../Icon';
 import Ic from '../icons';
+import StudyHeader from '../StudyHeader';
+import DayList from '../DayList';
+import { Head } from '../ui';
 import Alphabet from '../Alphabet';
 import { KanaDeckPanel } from '../KanaPractice';
 import { deckIds, type Deck } from '@/lib/jdecks';
@@ -23,7 +23,6 @@ export default function WeekView() {
   const w = course.weeks.find((x) => x.n === param) || course.weeks[0];
   const st = p.started.includes(w.n);
   const ch = p.checks[w.n] || [];
-  const q = encodeURIComponent(`${w.artist} ${w.title}`);
   const mods = modules(course);
   const mod = moduleOfWeek(course, w.n);
   const modIdx = mods.findIndex((m) => m.key === mod?.key);
@@ -79,66 +78,31 @@ export default function WeekView() {
 
   return (
     <>
-      <nav className="crumbs" aria-label="Você está em">
-        <button onClick={() => go('weeks', { open: mod?.key })}>Trilha</button>
-        {mods.length > 1 && (
+      <Head
+        onBack={() => go('home')}
+        title={
           <>
-            <span aria-hidden="true">/</span>
-            <button onClick={() => go('weeks', { open: mod?.key })}>Módulo {modIdx + 1}</button>
+            Semana {w.n}
+            {mods.length > 1 && <span className="mut"> Módulo {modIdx + 1}</span>}
           </>
-        )}
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Semana {w.n}</span>
-      </nav>
-
-      <div className="card song-head with-banner">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="sh-banner" src={banner(lang, 'semana')} alt="" />
-        <div className="sh-meta">
-          <span className={`lvl lvl-pill l${w.lv}`}>
-            <Ic name="bars" size={14} />
-            {w.level}
-          </span>
-          <span className="mut">Semana {w.n}</span>
-        </div>
-        <h2 className="sh-title">{w.title}</h2>
-        <div className="mut">
-          {w.artist}
-          {w.year ? ` · ${w.year}` : ''}
-        </div>
-        {!kana && (
-        <div className="links compact">
-          <a href={`https://www.youtube.com/results?search_query=${q}`} target="_blank" rel="noopener">
-            <Ic name="yt" size={20} /> YouTube
-          </a>
-          <a href={`https://open.spotify.com/search/${q}`} target="_blank" rel="noopener">
-            <Ic name="spotify" size={20} /> Spotify
-          </a>
-          <a
-            href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`aprender ${langPt(course.meta.lang)} com música ${w.title} ${w.artist}`)}`}
-            target="_blank"
-            rel="noopener"
-          >
-            <Ic name="aula" size={20} /> Aulas
-          </a>
-        </div>
-        )}
-      </div>
+        }
+      />
+      <StudyHeader title={w.title} artist={w.artist} year={w.year} lv={w.lv} lang={lang} links={!kana} />
 
       {locked ? (
         <div className="locked-wrap">
           <div className="locked-preview" aria-hidden="true">
-            <CardList title="🗂️ Expressões da semana" cards={w.cards.slice(0, 4)} />
+            <CardList title="Expressões da semana" cards={w.cards.slice(0, 4)} />
           </div>
           {acc.tester ? (
             <Paywall
-              onClose={() => go('weeks', { open: mod?.key })}
+              onClose={() => go('home')}
               title={`A semana ${w.n} ainda não faz parte da conta de teste`}
               text={`Na conta de teste ficam abertas as ${s.limits.tester_weeks} primeiras semanas de música de cada idioma.`}
             />
           ) : (
             <Paywall
-              onClose={() => go('weeks', { open: mod?.key })}
+              onClose={() => go('home')}
               title={`A semana ${w.n} faz parte do plano apoiador`}
               text={`No plano grátis ficam liberadas as ${s.limits.free_weeks} primeiras semanas de cada idioma.`}
             />
@@ -152,18 +116,18 @@ export default function WeekView() {
         sections={[
           {
             id: 'plan',
-            icon: 'roteiro',
+            icon: 'calendar',
             label: 'Roteiro',
             badge: st ? `${ch.filter(Boolean).length}/7` : null,
           },
           ...(kana
             ? [
-                { id: 'letters', icon: 'letra' as const, label: 'Letras' },
+                { id: 'letters', icon: 'documento' as const, label: 'Letras' },
                 { id: 'lesson', icon: 'aula' as const, label: 'Aula' },
                 { id: 'practice', icon: 'cards' as const, label: 'Praticar', badge: deckIds(w.deck as Deck).length },
               ]
             : [
-                { id: 'lyrics', icon: 'letra' as const, label: 'Letra' },
+                { id: 'lyrics', icon: 'documento' as const, label: 'Letra' },
                 { id: 'lesson', icon: 'aula' as const, label: 'Aula' },
                 { id: 'cards', icon: 'cards' as const, label: 'Cards', badge: w.cards.length },
               ]),
@@ -174,53 +138,33 @@ export default function WeekView() {
         {tab === 'plan' && (
           <>
             <div className="card">
-              <p style={{ marginTop: 0 }}>{w.about}</p>
-              <p className="mut" style={{ marginBottom: 0 }}>
+              <p>{w.about}</p>
+              <p className="mut">
                 <b>{kana ? 'Por que antes das músicas:' : 'Por que esta música:'}</b> {w.why}
               </p>
             </div>
             {st ? (
-              <div className="card">
-                <h3 className="ih"><Icon name="roteiro" size={28} /> Roteiro da semana</h3>
-                {(w.days || roteiro(course)).map((r, i) => (
-                  <div
-                    key={i}
-                    className={`day ${ch[i] ? 'done' : ''}`}
-                    onClick={() => toggleDay(i)}
-                    role="checkbox"
-                    aria-checked={!!ch[i]}
-                    tabIndex={0}
-                    onKeyDown={(e) => (e.key === ' ' || e.key === 'Enter') && (e.preventDefault(), toggleDay(i))}
-                  >
-                    <div className="box">{ch[i] ? '✓' : ''}</div>
-                    <div className="txt">
-                      <b>
-                        Dia {i + 1} · {r[0]}
-                      </b>
-                      <div className="mut">{r[1]}</div>
-                    </div>
-                  </div>
-                ))}
+              <section className="block">
+                <h2 className="h-sec">Roteiro da semana</h2>
+                <DayList days={w.days || roteiro(course)} checks={ch} onToggle={toggleDay} study={{ n: w.n }} week={w} />
                 {p.started.length > 1 && (
                   <button className="link undo-start" onClick={undoStart}>
-                    ↩︎ Comecei esta semana sem querer: desfazer
+                    Comecei esta semana sem querer: desfazer
                   </button>
                 )}
-              </div>
+              </section>
             ) : (
-              <div className="card">
-                <p style={{ marginTop: 0 }}>
-                  Comece a semana para liberar o roteiro e colocar os cards na sua revisão.
-                </p>
+              <div className="card tint">
+                <p>Comece a semana para liberar o roteiro e colocar os cards na sua revisão.</p>
                 <button className="btn" onClick={startWeek}>
-                  Começar semana {w.n}
+                  Começar a semana {w.n}
                 </button>
               </div>
             )}
             {w.hunt.length > 0 && (
             <div className="card">
-              <h3 className="ih"><Icon name="cacapalavras" size={28} /> Caça-palavras</h3>
-              <p className="mut" style={{ marginTop: 0 }}>
+              <h3>Caça-palavras</h3>
+              <p className="mut">
                 Palavras para pegar de ouvido nesta música:
               </p>
               {w.hunt.map((h) => (
@@ -228,7 +172,7 @@ export default function WeekView() {
                   <Jt text={h} />
                 </span>
               ))}
-              <p className="mut" style={{ marginBottom: 0 }}>
+              <p className="mut">
                 Pegou uma frase inteira? Anote na aba <b>Frases</b> com o que entendeu. Ela vira card seu.
               </p>
             </div>
@@ -247,18 +191,18 @@ export default function WeekView() {
         )}
 
         {tab === 'lesson' && (
-          <>
-            <div className="card lesson">
-              <h3 className="ih">
-                <Icon name="metodo" size={28} /> <Jt text={w.theme} />
-              </h3>
-              <div dangerouslySetInnerHTML={{ __html: furiHtml(w.lesson) }} />
-            </div>
-            {!kana && <FullLessonCard key={`fl-${lang}-${w.n}`} songKey={'w' + w.n} title={w.title} artist={w.artist} />}
-          </>
+          <FullLessonCard
+            key={`fl-${lang}-${w.n}`}
+            songKey={'w' + w.n}
+            title={w.title}
+            artist={w.artist}
+            intro={{ title: w.theme, html: w.lesson }}
+            onlyIntro={kana}
+            onCards={() => setTab('cards')}
+          />
         )}
 
-        {tab === 'cards' && !kana && <CardList title="🗂️ Expressões da semana" cards={w.cards} />}
+        {tab === 'cards' && !kana && <CardList title="Expressões da semana" cards={w.cards} />}
         {tab === 'letters' && kana && (
           <div className="card">
             <Alphabet only={w.deck === 'kk' ? 1 : 0} />
@@ -272,16 +216,20 @@ export default function WeekView() {
       <div className="pager">
         {prev ? (
           <button className="pager-btn" onClick={() => go('week', prev.n)}>
-            <span className="mut">Semana {prev.n}</span>
-            <b>← {prev.title}</b>
+            <span className="mut">
+              <Ic name="back" size={14} /> Semana {prev.n}
+            </span>
+            <b>{prev.title}</b>
           </button>
         ) : (
           <span />
         )}
         {next && (
           <button className="pager-btn next" onClick={() => go('week', next.n)}>
-            <span className="mut">Semana {next.n}</span>
-            <b>{next.title} →</b>
+            <span className="mut">
+              Semana {next.n} <Ic name="arrow" size={14} />
+            </span>
+            <b>{next.title}</b>
           </button>
         )}
       </div>

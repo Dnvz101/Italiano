@@ -5,11 +5,12 @@ import { useStore } from '@/lib/store';
 import { useCourse } from '@/lib/nav';
 import Spk from '../Spk';
 import Alphabet from '../Alphabet';
-import Icon from '../Icon';
+import Ic from '../icons';
+import { Head, Owl } from '../ui';
 
 export default function Mine() {
   const s = useStore();
-  const { lang, course, phrases } = useCourse();
+  const { lang, course, phrases, go } = useCourse();
   const [text, setText] = useState('');
   const [meaning, setMeaning] = useState('');
   const [note, setNote] = useState('');
@@ -45,15 +46,13 @@ export default function Mine() {
   const ja = lang === 'ja';
   const head = (
     <>
-      <h2 className="ih">
-        <Icon name="frases" size={34} /> {ja ? 'Escrita e pronúncia' : 'Frases e pronúncia'}
-      </h2>
+      <Head onBack={() => go('more')} title={ja ? 'Escrita e pronúncia' : 'Frases e pronúncia'} />
       <div className="seg">
         <button className={tab === 'mine' ? 'on' : ''} onClick={() => pickTab('mine')}>
-          {ja ? '✍️ Escrever' : '✍️ Minhas frases'}
+          {ja ? 'Escrever' : 'Minhas frases'}
         </button>
         <button className={tab === 'abc' ? 'on' : ''} onClick={() => pickTab('abc')}>
-          {lang === 'ja' ? 'あ Kana e sons' : '🔤 Alfabeto e sons'}
+          {lang === 'ja' ? 'あ Kana e sons' : 'Alfabeto e sons'}
         </button>
       </div>
     </>
@@ -78,7 +77,7 @@ export default function Mine() {
     <>
       {head}
       <div className="card">
-        <p className="mut" style={{ marginTop: 0 }}>
+        <p className="mut">
           Anote frases e expressões que você pegou de ouvido (músicas, séries, conversas) ou que você mesmo montou com as
           estruturas da semana. Elas entram nos seus cards.
         </p>
@@ -110,20 +109,21 @@ export default function Mine() {
                 <div className="mut">{m.meaning}</div>
                 {m.note && (
                   <div className="mut" style={{ fontSize: 13 }}>
-                    📝 {m.note}
+                    {m.note}
                   </div>
                 )}
               </div>
-              <button className="del" onClick={() => confirm('Apagar esta frase?') && s.deletePhrase(m.id)}>
-                apagar
+              <button className="del" aria-label="Apagar frase" onClick={() => confirm('Apagar esta frase?') && s.deletePhrase(m.id)}>
+                <Ic name="trash" size={20} />
               </button>
             </div>
           ))}
         </div>
       ) : (
-        <p className="mut" style={{ textAlign: 'center' }}>
-          Nenhuma frase ainda.
-        </p>
+        <div className="empty">
+          <Owl pose="idle" size={120} />
+          <p className="mut">Nenhuma frase ainda. A primeira que você pegar de ouvido vai aparecer aqui.</p>
+        </div>
       )}
     </>
   );

@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Spk from './Spk';
 import Jt from './Jt';
+import Ic from './icons';
+import { Owl } from './ui';
 
 type Msg = { role: 'ai' | 'me'; text: string; examples?: { t: string; pt: string }[] };
 type Ctx = { line?: string; translation?: string; tip: string };
@@ -66,19 +68,17 @@ export default function TutorChat({ lang, ctx, onClose }: { lang: string; ctx: C
     <div className="tutor-bg" onClick={onClose}>
       <div className="tutor" role="dialog" aria-label="Professor" onClick={(e) => e.stopPropagation()}>
         <header className="tutor-h">
-          <span className="tutor-av" aria-hidden="true">
-            🧑‍🏫
-          </span>
+          <Owl pose={busy ? 'idle' : 'falando'} size={128} />
           <div>
-            <b>Professor</b>
-            <span className="mut">explica do jeito mais simples</span>
+            <h2>Professor</h2>
+            <p>Explica do jeito mais simples</p>
           </div>
           <button className="tutor-x" onClick={onClose} aria-label="Fechar">
-            ✕
+            <Ic name="x" size={24} />
           </button>
         </header>
-        <div className="tutor-tip mut">{ctx.tip}</div>
         <div className="tutor-body">
+          <p className="tutor-tip">{ctx.tip}</p>
           {msgs.map((m, i) => (
             <div key={i} className={`tmsg ${m.role}`}>
               <p>{m.text}</p>
@@ -88,10 +88,9 @@ export default function TutorChat({ lang, ctx, onClose }: { lang: string; ctx: C
                     <li key={j}>
                       <Spk text={x.t} />
                       <span>
-                        <i>
+                        <b>
                           <Jt text={x.t} ro />
-                        </i>
-                        <br />
+                        </b>
                         <span className="mut">{x.pt}</span>
                       </span>
                     </li>
@@ -126,9 +125,9 @@ export default function TutorChat({ lang, ctx, onClose }: { lang: string; ctx: C
             send(text);
           }}
         >
-          <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Pergunte o que quiser…" enterKeyHint="send" />
-          <button className="btn sm" disabled={busy || !text.trim()}>
-            Enviar
+          <input aria-label="Sua pergunta" value={text} onChange={(e) => setText(e.target.value)} placeholder="Pergunte o que quiser" enterKeyHint="send" />
+          <button className="btn send" disabled={busy || !text.trim()} aria-label="Enviar">
+            <Ic name="send" size={24} />
           </button>
         </form>
       </div>

@@ -236,7 +236,7 @@ export default function KanaWrite({
         <div className="kw-res pop">
           <div className={`sh-score ${tone(res.score)}`}>
             <b>{res.score}%</b>{' '}
-            <span>{res.score >= 85 ? 'Lindo! ✍️' : res.score >= 60 ? 'Quase, mais uma!' : 'Veja a ordem e tente de novo.'}</span>
+            <span>{res.score >= 85 ? 'Lindo!' : res.score >= 60 ? 'Quase, mais uma!' : 'Veja a ordem e tente de novo.'}</span>
           </div>
           {res.tips.map((t) => (
             <p key={t} className="mut kw-tip">
@@ -251,7 +251,7 @@ export default function KanaWrite({
       )}
       <div className="row kw-btns">
         <button className="btn ghost sm" onClick={() => setAnim((x) => x + 1)} disabled={!paths}>
-          ▶ Ordem
+          Ordem
         </button>
         {res ? (
           <button className={`btn sm ${onNext ? 'ghost' : ''}`} onClick={clear}>

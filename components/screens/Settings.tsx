@@ -7,6 +7,8 @@ import { useApp } from '@/lib/nav';
 import { currentVoice, setVoicePref, useVoices } from '@/lib/voice';
 import { APP_VERSION } from '@/lib/version';
 import { LEVELS, userLevel } from '@/lib/level';
+import Ic from '../icons';
+import { Head, OkNote } from '../ui';
 
 export default function Settings() {
   const s = useStore();
@@ -49,23 +51,23 @@ export default function Settings() {
 
   return (
     <>
-      <button className="btn ghost sm" onClick={() => go('home')}>
-        ← Voltar
-      </button>
-      <h2 style={{ marginTop: 12 }}>Configurações</h2>
+      <Head onBack={() => go(course ? 'more' : 'home')} title="Ajustes" />
 
       {s.isAdmin && (
         <button className="card admin-entry" onClick={() => go('admin')}>
-          <b>🛠️ Painel administrativo</b>
-          <span className="mut">Usuários, gastos com IA, planos e limites</span>
+          <Ic name="wrench" size={26} />
+          <span>
+            <b>Painel administrativo</b>
+            <span className="mut">Usuários, gastos com IA, planos e limites</span>
+          </span>
         </button>
       )}
       {s.limits.enabled && !s.isAdmin && (
         <div className="card">
           <h3>Seu plano: {PLAN_NAMES[planActive(s.plan) ? s.plan!.plan : 'free']}</h3>
           {planActive(s.plan) ? (
-            <p className="mut" style={{ marginBottom: 0 }}>
-              Tudo liberado{s.plan?.until ? ` até ${s.plan.until.split('-').reverse().join('/')}` : ''}. Obrigado pelo apoio! ☕
+            <p className="mut">
+              Tudo liberado{s.plan?.until ? ` até ${s.plan.until.split('-').reverse().join('/')}` : ''}. Obrigado pelo apoio!
             </p>
           ) : (
             <>
@@ -75,7 +77,7 @@ export default function Settings() {
               </p>
               {s.limits.support_url && (
                 <a className="btn" href={s.limits.support_url} target="_blank" rel="noopener">
-                  ☕ Apoiar{s.limits.price_jpy ? ` (¥${s.limits.price_jpy})` : ''}
+                  Apoiar{s.limits.price_jpy ? ` (¥${s.limits.price_jpy})` : ''}
                 </a>
               )}
             </>
@@ -87,14 +89,14 @@ export default function Settings() {
         <h3>Seu perfil</h3>
         <label>Nome</label>
         <input defaultValue={s.profile.name} onBlur={(e) => e.target.value.trim() && s.setName(e.target.value.trim())} />
-        <p className="mut" style={{ marginBottom: 0 }}>
+        <p className="mut">
           Conta: {s.isAnon ? 'teste, sem e-mail' : s.email}
         </p>
       </div>
       {(s.isAnon || s.plan?.plan === 'tester') && !s.isAdmin && <TesterCard />}
 
       <div className="card">
-        <h3>👨‍👩‍👧 Família</h3>
+        <h3>Família</h3>
         {s.household && (
           <>
             <label>Nome da família</label>
@@ -127,8 +129,8 @@ export default function Settings() {
 
       {course && lang && (
         <div className="card">
-          <h3>🎧 Perfil musical ({course.meta.name})</h3>
-          <p className="mut" style={{ marginTop: 0 }}>
+          <h3>Perfil musical ({course.meta.name})</h3>
+          <p className="mut">
             {s.profile.settings.music?.[lang]?.sugg
               ? 'Seus estilos e artistas favoritos, e as músicas sugeridas a partir deles.'
               : 'Conte o que você gosta de ouvir e receba músicas sob medida.'}
@@ -141,7 +143,7 @@ export default function Settings() {
 
       {course && lang && progress && (
         <div className="card">
-          <h3>🎯 Meu nível em {course.meta.name}</h3>
+          <h3>Meu nível em {course.meta.name}</h3>
           <select
             value={s.profile.settings.level?.[lang] || 0}
             onChange={(e) => s.setSetting('level', { ...(s.profile.settings.level || {}), [lang]: +e.target.value })}
@@ -153,7 +155,7 @@ export default function Settings() {
               </option>
             ))}
           </select>
-          <p className="mut" style={{ marginBottom: 0 }}>
+          <p className="mut">
             Usado para dizer se uma música sua está no seu nível. Se você já sabia um pouco antes do app, escolha aqui.
           </p>
         </div>
@@ -180,14 +182,14 @@ export default function Settings() {
               </select>
               <div className="row" style={{ marginTop: 10 }}>
                 <button className="btn ghost sm" onClick={() => speak(course.meta.test)}>
-                  🔊 Testar voz
+                  <Ic name="speaker" size={18} /> Testar voz
                 </button>
               </div>
             </>
           ) : (
             <p className="mut">Nenhuma voz deste idioma encontrada neste navegador.</p>
           )}
-          <p className="mut" style={{ marginBottom: 0 }}>
+          <p className="mut">
             As vozes vêm do aparelho (a escolha vale só para este celular). Se todas soarem robóticas, abra o app no Chrome
             ou Safari. No iPhone, dá para baixar vozes melhores em Ajustes → Acessibilidade → Conteúdo Falado → Vozes.
           </p>
@@ -197,7 +199,7 @@ export default function Settings() {
       {hasOld && (
         <div className="card">
           <h3>Progresso antigo deste aparelho</h3>
-          <p className="mut" style={{ marginTop: 0 }}>
+          <p className="mut">
             Este celular ainda tem dados da versão sem login (v1–v8).
           </p>
           <button
@@ -219,8 +221,7 @@ export default function Settings() {
           <h3>Zerar {course.meta.name}</h3>
           <p className="mut">Apaga só o seu progresso neste idioma (frases e letras ficam).</p>
           <button
-            className="btn ghost sm"
-            style={{ color: 'var(--bad)' }}
+            className="btn ghost sm danger"
             onClick={() => confirm('Tem certeza? Isso não pode ser desfeito.') && s.resetCourse(lang)}
           >
             Zerar
@@ -273,7 +274,7 @@ function TesterCard() {
   };
   return (
     <div className="card tester-card">
-      <h3>🧪 Conta de teste</h3>
+      <h3>Conta de teste</h3>
       {s.plan?.plan === 'tester' && (
         <>
           <p className="mut">
@@ -282,17 +283,17 @@ function TesterCard() {
             <b>{used == null ? '…' : `${Math.min(used, max)} de ${max}`}</b> aulas completas da IA usadas.
           </p>
           {s.requestedAt ? (
-            <p className="prep-ok">✅ Pedido de liberação enviado. Assim que for aprovado, tudo abre sozinho.</p>
+            <OkNote>Pedido de liberação enviado. Assim que for aprovado, tudo abre sozinho.</OkNote>
           ) : (
             <button className="btn sm" disabled={asking} onClick={async () => { setAsking(true); await s.requestUpgrade(); setAsking(false); }}>
-              {asking ? 'Enviando…' : '🙋 Pedir conta normal (grátis)'}
+              {asking ? 'Enviando…' : 'Pedir conta normal (grátis)'}
             </button>
           )}
         </>
       )}
       {s.isAnon &&
         (sent ? (
-          <p className="prep-ok" style={{ marginBottom: 0 }}>
+          <p className="prep-ok">
             Mandamos um link para <b>{sent}</b>. Toque nele para confirmar: sua conta e todo o progresso ficam salvos nesse e-mail.
           </p>
         ) : (

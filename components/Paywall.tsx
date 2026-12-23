@@ -2,6 +2,8 @@
 import { useState } from 'react';
 import { useStore } from '@/lib/store';
 import { access } from '@/lib/plan';
+import Ic from './icons';
+import { OkNote, Owl } from './ui';
 
 export function useAccess() {
   const s = useStore();
@@ -17,18 +19,16 @@ export default function Paywall({ title, text, onClose }: { title: string; text?
     <div className="card paywall" role="note">
       {onClose && (
         <button className="pw-x" onClick={onClose} aria-label="Fechar">
-          ✕
+          <Ic name="x" size={18} />
         </button>
       )}
-      <div className="pw-lock" aria-hidden="true">
-        🔒
-      </div>
+      <Owl pose="preocupada" size={120} />
       <h3>{title}</h3>
       {text && <p className="mut">{text}</p>}
       <p>{L.support_text}</p>
       {L.support_url ? (
         <a className="btn" href={L.support_url} target="_blank" rel="noopener">
-          ☕ Apoiar{L.price_jpy ? ` (¥${L.price_jpy})` : ''}
+          Apoiar{L.price_jpy ? ` (¥${L.price_jpy})` : ''}
         </a>
       ) : null}
       <p className="mut pw-foot">Já apoiou? A liberação aparece aqui depois que o pagamento for confirmado.</p>
@@ -45,12 +45,10 @@ export function TesterAsk({ title, text, onClose }: { title: string; text?: stri
     <div className="card paywall tester-ask" role="note">
       {onClose && (
         <button className="pw-x" onClick={onClose} aria-label="Fechar">
-          ✕
+          <Ic name="x" size={18} />
         </button>
       )}
-      <div className="pw-lock" aria-hidden="true">
-        🧪
-      </div>
+      <Owl pose="apontando" size={120} />
       <h3>{title}</h3>
       {text && <p className="mut">{text}</p>}
       <p>
@@ -58,9 +56,7 @@ export function TesterAsk({ title, text, onClose }: { title: string; text?: stri
         <b>não tem custo nenhum</b>.
       </p>
       {asked ? (
-        <p className="prep-ok" style={{ marginBottom: 0 }}>
-          ✅ Pedido enviado! Assim que a conta for liberada, tudo abre aqui sozinho.
-        </p>
+        <OkNote>Pedido enviado. Assim que a conta for liberada, tudo abre aqui sozinho.</OkNote>
       ) : (
         <button
           className="btn"
@@ -71,11 +67,11 @@ export function TesterAsk({ title, text, onClose }: { title: string; text?: stri
             setBusy(false);
           }}
         >
-          {busy ? 'Enviando…' : '🙋 Pedir liberação (grátis)'}
+          {busy ? 'Enviando…' : 'Pedir liberação (grátis)'}
         </button>
       )}
       {s.isAnon && (
-        <p className="mut pw-foot">Dica: salve sua conta com e-mail em Configurações para não perder o progresso.</p>
+        <p className="mut pw-foot">Dica: salve sua conta com e-mail em Ajustes para não perder o progresso.</p>
       )}
     </div>
   );

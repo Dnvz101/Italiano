@@ -50,7 +50,7 @@ export function KanaToday() {
           <span className="kt-t">
             <b>{label(d)}</b>
             <span className="mut">
-              {st.firm} de {st.total} firmes{q ? ` · ${q} para hoje` : ' · em dia ✓'}
+              {st.firm} de {st.total} firmes{q ? ` · ${q} para hoje` : ' · em dia'}
             </span>
             <span className="prog">
               <i style={{ transform: `scaleX(${Math.max(st.firm / st.total, 0.02)})` }} />
@@ -75,7 +75,7 @@ export function KanaDeckPanel({ deck, started }: { deck: Deck; started: boolean 
   return (
     <div className="card">
       <h3>{label(deck)} nos Cards</h3>
-      <p className="mut" style={{ marginTop: 0 }}>
+      <p className="mut">
         Todo dia entram letras novas e voltam as que você errou. Veja a letra, diga o som em voz alta e confira.
       </p>
       <div className="kd-stats">
@@ -107,10 +107,10 @@ export function KanaDeckPanel({ deck, started }: { deck: Deck; started: boolean 
       </p>
       {started ? (
         <button className="btn" onClick={() => open(deck, !q)}>
-          {q ? `▶ Praticar agora (${q})` : 'Treino extra'}
+          {q ? `Praticar agora (${q})` : 'Treino extra'}
         </button>
       ) : (
-        <p className="mut" style={{ marginBottom: 0 }}>
+        <p className="mut">
           Comece a semana na aba Roteiro para o baralho entrar na sua rotina.
         </p>
       )}

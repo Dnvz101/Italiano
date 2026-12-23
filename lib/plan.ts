@@ -23,7 +23,7 @@ export const DEFAULT_LIMITS: Limits = {
   tester_songs: 2,
   price_jpy: 300,
   support_url: '',
-  support_text: 'Pague um café ☕ e libere todas as semanas, a conversa sem limite e mais músicas.',
+  support_text: 'Pague um café e libere todas as semanas, a conversa sem limite e mais músicas.',
 };
 
 export type Prices = { usd_jpy: number; models: Record<string, [number, number]> }; // US$ por milhão de tokens [entrada, saída]
@@ -33,7 +33,7 @@ export const DEFAULT_PRICES: Prices = {
 };
 
 export type Plan = { plan: 'free' | 'tester' | 'apoiador' | 'vip'; until: string | null; note?: string };
-export const PLAN_NAMES: Record<string, string> = { free: 'Grátis', tester: 'Teste 🧪', apoiador: 'Apoiador ☕', vip: 'Família / VIP' };
+export const PLAN_NAMES: Record<string, string> = { free: 'Grátis', tester: 'Teste', apoiador: 'Apoiador', vip: 'Família / VIP' };
 
 export const planActive = (p: Plan | null | undefined) =>
   !!p && (p.plan === 'apoiador' || p.plan === 'vip') && (!p.until || p.until >= new Date().toLocaleDateString('sv'));

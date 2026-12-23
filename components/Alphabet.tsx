@@ -5,6 +5,7 @@ import { useCourse } from '@/lib/nav';
 import { ALPHABET } from '@/lib/alphabet';
 import SayIt from './SayIt';
 import KanaWrite from './KanaWrite';
+import Ic from './icons';
 
 const KEY = (uid: string, lang: string) => `ascolto-alpha:${uid}:${lang}`;
 const tone = (n?: number) => (n == null ? '' : n >= 90 ? 'ok' : n >= 60 ? 'mid' : 'low');
@@ -47,7 +48,7 @@ export default function Alphabet({ only, mode, noWrite }: { only?: number; mode?
     }
   };
 
-  const sets = data.sets || [{ label: '🔤 Letras', short: 'Letras', letters: data.letters }];
+  const sets = data.sets || [{ label: 'Letras', short: 'Letras', letters: data.letters }];
   const letters = sets[typeof view === 'number' ? Math.min(view, sets.length - 1) : 0].letters;
   const canWrite = !!data.sets; // japonês: escrever kana com o dedo
   const wLetters = sets[Math.min(wset, sets.length - 1)].letters.filter((x) => x.l !== 'を' && x.l !== 'ヲ');
@@ -91,14 +92,14 @@ export default function Alphabet({ only, mode, noWrite }: { only?: number; mode?
           </button>
         ))}
         <button className={view === 'sounds' ? 'on' : ''} onClick={() => setView('sounds')}>
-          {data.sets ? '👄 Sons' : '👄 Sons difíceis'}{' '}
+          {data.sets ? 'Sons' : 'Sons difíceis'}{' '}
           <span className="mut">
             {doneS}/{data.sounds.length}
           </span>
         </button>
         {canWrite && !noWrite && (
           <button className={view === 'write' ? 'on' : ''} onClick={() => setView('write')}>
-            ✍️ Escrever
+            Escrever
           </button>
         )}
       </div>
@@ -106,10 +107,10 @@ export default function Alphabet({ only, mode, noWrite }: { only?: number; mode?
       {only != null && canWrite && (
         <div className="seg">
           <button className={view !== 'write' ? 'on' : ''} onClick={() => setView(only)}>
-            👀 Ver e ouvir
+            Ver e ouvir
           </button>
           <button className={view === 'write' ? 'on' : ''} onClick={() => setView('write')}>
-            ✍️ Escrever de memória
+            Escrever de memória
           </button>
         </div>
       )}
@@ -171,7 +172,7 @@ export default function Alphabet({ only, mode, noWrite }: { only?: number; mode?
             {canWrite && (
               <div className="al-write">
                 <button className="btn ghost sm" onClick={() => setShowWrite((x) => !x)}>
-                  {showWrite ? 'Fechar a escrita' : '✍️ Escrever esta letra'}
+                  {showWrite ? 'Fechar a escrita' : 'Escrever esta letra'}
                   {best['D:' + L.l] != null ? ` · ${best['D:' + L.l]}%` : ''}
                 </button>
                 {showWrite && <KanaWrite key={'w' + L.l} ch={L.l} hint={L.ro} best={best['D:' + L.l]} onScore={(v) => save('D:' + L.l, v)} />}
@@ -191,14 +192,14 @@ export default function Alphabet({ only, mode, noWrite }: { only?: number; mode?
             </div>
             <div className="row al-nav">
               <button className="btn ghost sm" onClick={() => pick(Math.max(0, sel - 1))} disabled={sel === 0}>
-                ← {sel > 0 ? letters[sel - 1].l : ''}
+                <Ic name="back" size={18} /> {sel > 0 ? letters[sel - 1].l : ''}
               </button>
               <button
                 className="btn sm"
                 onClick={() => pick(Math.min(letters.length - 1, sel + 1))}
                 disabled={sel === letters.length - 1}
               >
-                {sel < letters.length - 1 ? letters[sel + 1].l : ''} →
+                {sel < letters.length - 1 ? letters[sel + 1].l : ''} <Ic name="arrow" size={18} />
               </button>
             </div>
           </div>
@@ -223,7 +224,7 @@ export default function Alphabet({ only, mode, noWrite }: { only?: number; mode?
         </>
       ) : (
         <>
-          <p className="mut" style={{ marginTop: 0 }}>
+          <p className="mut">
             Os sons que mais pegam os brasileiros. Travou numa palavra? Procure aqui o pedaço difícil e treine.
           </p>
           {data.sounds.map((x) => (

@@ -1,6 +1,6 @@
-# Ascolto em Família · v30.1
+# Ascolto em Família · v35.0
 
-App para aprender idiomas com música, pelo método natural (Stephen Krashen). Italiano e alemão, com login, progresso sincronizado entre aparelhos, letras compartilhadas com a família e **Minha música**: estude com as músicas que você ama, com o nível medido pela IA.
+App para aprender idiomas com música, pelo método natural (Stephen Krashen). Italiano, alemão, japonês e inglês, com login, progresso sincronizado entre aparelhos, letras compartilhadas com a família e **Minha música**: estude com as músicas que você ama, com o nível medido pela IA.
 
 **Stack:** Next.js 15 (React 19) na Vercel · Supabase (login + Postgres) · API da Anthropic para a tradução das letras.
 
@@ -39,9 +39,9 @@ App para aprender idiomas com música, pelo método natural (Stephen Krashen). I
 
 ### 3. Primeiro acesso da família
 1. **Você** entra com seu e-mail e escolhe o seu perfil antigo na tela "Encontramos progresso neste aparelho".
-2. Em ⚙️ → **Família**, copie o **código de convite** e mande para sua esposa e sua filha.
-3. Cada uma entra com o próprio e-mail, vai em ⚙️ → **Família → Entrar em outra família** e digita o código.
-4. Se o progresso antigo dela estiver em outro celular: depois de entrar na família, ⚙️ → **Importar de novo** e escolhe o perfil dela.
+2. Em Ajustes → **Família**, copie o **código de convite** e mande para sua esposa e sua filha.
+3. Cada uma entra com o próprio e-mail, vai em Ajustes → **Família → Entrar em outra família** e digita o código.
+4. Se o progresso antigo dela estiver em outro celular: depois de entrar na família, Ajustes → **Importar de novo** e escolhe o perfil dela.
 
 > Ordem importa: entrar na família **antes** de importar, para as letras antigas irem para a família certa.
 
@@ -82,7 +82,7 @@ A segurança fica no banco (Row Level Security): mesmo que alguém mexa no app, 
 
 ## Painel administrativo e planos (v26)
 **Instalar (uma vez):** rode `supabase/migrations/0004_admin_planos.sql` no SQL Editor do Supabase. Ele cria as tabelas de planos e configuração, as funções do painel e cadastra **dnvz.jp@gmail.com** como admin. Para trocar ou acrescentar: `insert into public.admins (email) values ('outro@email.com');`.
-- **Acesso:** entre no app com esse e-mail → ⚙️ Configurações → 🛠️ Painel administrativo. Quem não é admin não vê o botão, e o banco recusa as consultas mesmo que alguém tente chamar direto (tudo passa por funções que conferem o e-mail). Nenhuma chave secreta do Supabase é usada.
+- **Acesso:** entre no app com esse e-mail → Mais → Painel administrativo. Quem não é admin não vê o botão, e o banco recusa as consultas mesmo que alguém tente chamar direto (tudo passa por funções que conferem o e-mail). Nenhuma chave secreta do Supabase é usada.
 - **📊 Geral:** usuários, ativos em 7 e 30 dias, apoiadores, gasto com IA no mês (US$ e ¥), receita estimada e sobra.
 - **👥 Usuários:** cada conta com família, último estudo, semana de cada idioma, músicas, uso de IA, e o plano (Grátis, Apoiador, Família/VIP, com data de validade e anotação).
 - **🤖 Gastos IA:** por dia, por tipo, por modelo e quem mais usa. O custo é estimado pelos tokens × preço de cada modelo; os preços e a cotação são editáveis ali mesmo.
@@ -101,12 +101,11 @@ Terceiro idioma, com visual próprio (vermelho, preto e branco) que entra sozinh
 - **Cards (v26):** submenu com 🗂️ Músicas, あ Hiragana, ア Katakana e 漢 Kanji (96 kanji básicos em 7 grupos, com leituras on/kun e exemplo). Cada baralho tem a sua revisão espaçada: 10 kana novos por dia, 5 kanji.
 - **Escrever com o dedo (v28):** em Frases → Kana e sons (botão "✍️ Escrever esta letra" e a aba "✍️ Escrever", que sorteia letras para escrever de memória), na aba Letras das semanas de kana e no verso dos cards de kana e kanji. Mostra a ordem dos traços animada, confere quantidade, ordem e direção de cada traço e dá nota. Os traços vêm do [KanjiVG](https://kanjivg.tagaini.net) (CC BY-SA 3.0, Ulrich Apel), em `public/strokes.json`, gerado por `scripts/fetch-strokes.py`.
 - **Câmera:** os 80 objetos com nome japonês e leitura.
-- **Desenhos:** `public/media/ja-*.webp`, gerados por `scripts/ja-art.py` (SVG próprio, sem IA de imagem).
 
 ## Minha música (v10)
-- Aba **🎤 Músicas** → cole a letra de uma música que você ama (e, se quiser, a duração, para medir palavras por minuto).
+- Trilha → **Minhas músicas** → cole a letra de uma música que você ama (e, se quiser, a duração, para medir palavras por minuto).
 - A IA dá o nível da música (1 Iniciante a 4 Avançado), calibrada pelas músicas da trilha, e monta tema, aula, caça-palavras e 8 a 10 cards.
-- O app compara com o **seu** nível (automático pela trilha, ou escolhido em ⚙️ → Meu nível):
+- O app compara com o **seu** nível (automático pela trilha, ou escolhido em Ajustes → Meu nível):
   - 🟢 no seu nível ou um pouco acima (i+1): estudo completo;
   - 🔵 abaixo: ótima para cantar junto, e sugere outras do mesmo artista;
   - 🟠 acima: abre no modo **só o refrão** (linhas que se repetem) e sugere outras do mesmo artista.
@@ -139,20 +138,20 @@ Terceiro idioma, com visual próprio (vermelho, preto e branco) que entra sozinh
 - Limite próprio: `AI_CHAT_DAILY_LIMIT` (padrão 150 mensagens/24h), separado do limite das aulas e traduções. Modelo: `AI_MODEL_CHAT` (padrão = `ANTHROPIC_MODEL`, Haiku).
 
 ## Perfil musical (v17)
-- No Início aparece o convite "Que tipo de música você curte?" (ou ⚙️ → Perfil musical). Cada idioma tem o seu perfil.
+- No Início aparece o convite "Que tipo de música você curte?" (ou Ajustes → Perfil musical). Cada idioma tem o seu perfil.
 - A pessoa marca estilos e épocas e escreve artistas que ama, em qualquer idioma. A IA sugere artistas em italiano/alemão com a mesma vibe e músicas no nível dela.
 - Toda música sugerida é conferida no LRCLIB: se a letra não existe lá, a sugestão é descartada (evita música inventada). Se o LRCLIB estiver fora do ar, as sugestões aparecem sem essa conferência.
 - **⭐ Estudar** leva para "Adicionar favorita" com a música preenchida e a letra já buscada.
 - Custo: uma chamada do modelo de análise (`AI_MODEL_ANALYZE`, padrão Sonnet) por vez que a pessoa gera sugestões, uns ¥4–5.
 
 ## Explorar com a câmera (v22)
-- Início → **📷 Explorar com a câmera**. Aponte para objetos: o nome aparece em cima, com o artigo na cor do gênero. Tocar no nome = ouvir, repetir com nota e virar card.
+- Mais → **Explorar com a câmera**. Aponte para objetos: o nome aparece em cima, com o artigo na cor do gênero. Tocar no nome = ouvir, repetir com nota e virar card.
 - O reconhecimento roda no celular (TensorFlow.js, modelo COCO-SSD, 80 objetos). A imagem não é enviada a lugar nenhum e não gasta IA.
 - O modelo vem de `storage.googleapis.com` na primeira vez. Para hospedar você mesmo, coloque os arquivos do modelo em `public/` e defina `NEXT_PUBLIC_COCO_MODEL_URL`.
 - Nomes dos objetos: `lib/objects.ts`.
 
 ## Alfabeto e sons (v20)
-- Aba **Frases → 🔤 Alfabeto e sons**: cada letra com o nome no idioma, dica em português e nota de pronúncia; e os sons difíceis para brasileiros com palavras para repetir.
+- **Mais → Frases e pronúncia → Alfabeto e sons**: cada letra com o nome no idioma, dica em português e nota de pronúncia; e os sons difíceis para brasileiros com palavras para repetir.
 - O conteúdo fica em `lib/alphabet.ts` (fácil de corrigir ou ampliar).
 
 ## Shadowing (v16)
@@ -162,9 +161,11 @@ Terceiro idioma, com visual próprio (vermelho, preto e branco) que entra sozinh
 - A nota mede se as palavras saíram claras, não o sotaque: use o "Modelo + eu" para a melodia.
 - **Android e iPhone (v19.1/v20.2):** no celular, gravar e reconhecer ao mesmo tempo falha. Para ter nota **e** gravação no celular, crie uma chave grátis do Gemini em aistudio.google.com/apikey e coloque na Vercel como `GEMINI_API_KEY` (tipo Secret). Sem a chave, o Android dá a nota mas não guarda a gravação.
 
-## Ícones (v19)
-- Ficam em `public/icons/`: `nome.svg` (tema claro) e `nome-dark.svg` (tema escuro). O componente `components/Icon.tsx` lista os nomes.
-- Para trocar um ícone: gere um PNG chapado com fundo branco (Gemini, Recraft…), coloque numa pasta e rode `pip install vtracer pillow && python3 scripts/vectorize-icons.py pasta-png pasta-svg`. Copie o SVG para `public/icons/` e crie a versão escura trocando `#0b3d38` por `#4a958b`.
+## Visual (v35)
+- **Padrão:** tudo sai de `app/globals.css`, seção 1: uma cor principal (`--p`), dourado (`--gold`) só para progresso e conquista, uma família de letra (Nunito). Mudar esses valores muda o app inteiro. O japonês troca só a cor principal, para vermelho.
+- **Ícones:** `components/icons/index.tsx`, da família [Phosphor](https://phosphoricons.com) (licença MIT). Para acrescentar, copie o `d` do SVG para a lista.
+- **Mascote:** `public/mascote/*.webp` (idle, feliz, apontando, falando, dormindo, preocupada). Para trocar a arte, substitua os arquivos com o mesmo nome.
+- **Navegação:** Trilha, Cards, Conversa, Jogo e Mais. Câmera, frases, perfil musical, método, idiomas, ajustes e painel ficam em **Mais**.
 
 ## IA
 - `app/api/translate` e `app/api/analyze-song` só aceitam quem está logado.
@@ -193,7 +194,7 @@ O envio de e-mail embutido do Supabase tem limite baixo por hora e serve bem par
 ## Estrutura
 ```
 app/            telas do Next.js (página principal, login, callback, API de tradução)
-components/     App (navegação), CardList e screens/ (Início, Trilha, Semana, Músicas, Música, Letra, Cards, Frases, Método, Ajustes, Importar)
+components/     App (navegação), CardList e screens/ (Trilha, Dia, Semana, Músicas, Música, Letra, Cards, Frases, Método, Ajustes, Importar)
 lib/            store (dados + sincronização), course (revisão espaçada), level (nível e encaixe), voice, ai, supabase/
 content/        cursos em JSON (fonte do seed)
 supabase/       schema SQL e seed

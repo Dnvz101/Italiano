@@ -1,9 +1,9 @@
 'use client';
 import { scrollToY, scrollTopNow } from '@/lib/scroll';
 import { useEffect, useRef, useState } from 'react';
-import Icon, { type IconName } from './Icon';
+import Ic, { type IcName } from './icons';
 
-export type Section = { id: string; icon: IconName; label: string; badge?: string | number | null };
+export type Section = { id: string; icon: IcName; label: string; badge?: string | number | null };
 
 const KEY = 'ascolto-section';
 
@@ -37,9 +37,9 @@ export default function SectionTabs({
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
-  // gruda logo abaixo da barra do topo, seja qual for a altura dela no aparelho
+  // gruda logo abaixo do cabeçalho, seja qual for a altura dela no aparelho
   useEffect(() => {
-    const bar = document.querySelector('.topbar') as HTMLElement | null;
+    const bar = document.querySelector('.head') as HTMLElement | null;
     const el = ref.current;
     if (!bar || !el) return;
     const fit = () => {
@@ -83,7 +83,7 @@ export default function SectionTabs({
           className={s.id === value ? 'on' : ''}
           onClick={() => pick(s.id)}
         >
-          <Icon name={s.icon} size={24} className="stabs-i" />
+          <Ic name={s.icon} size={20} />
           <span className="stabs-l">{s.label}</span>
           {s.badge != null && s.badge !== '' && <span className="stabs-b">{s.badge}</span>}
         </button>

@@ -38,7 +38,7 @@ export function getCard(course: Course, phrases: Phrase[], id: string, songs: So
   if (sm) {
     const song = songs.find((x) => x.id === sm[1]);
     const c = song?.analysis?.cards?.[+sm[2]];
-    return c ? { id, it: c[0], pt: c[1], ex: c[2], exPt: c[3], label: '🎤 ' + song.title } : null;
+    return c ? { id, it: c[0], pt: c[1], ex: c[2], exPt: c[3], label: song.title } : null;
   }
   const r = /^w(\d+)-(\d+)$/.exec(id);
   if (!r) return null;

@@ -3,15 +3,18 @@ import { useEffect, useState } from 'react';
 import { useStore } from '@/lib/store';
 import { useCourse } from '@/lib/nav';
 import { IV, addDays, deckQueue, deckStats, getCard, gradeLabel, makeQueue, nextBox, today } from '@/lib/course';
+import { langPt } from '@/lib/langs';
 import { JDECKS, type Deck } from '@/lib/jdecks';
 import Spk from '../Spk';
 import Jt from '../Jt';
 import KanaWrite from '../KanaWrite';
 import { ro } from '@/lib/kana';
+import Ic from '../icons';
+import { Head, Owl } from '../ui';
 
 export default function Review() {
   const s = useStore();
-  const { lang, course, progress: p, phrases, songs, session, setSession, startReview, autoSay, speak, dir } = useCourse();
+  const { lang, course, progress: p, phrases, songs, session, setSession, startReview, go, autoSay, speak, dir } = useCourse();
 
   useEffect(() => {
     if (!session) setSession({ queue: makeQueue(course, p, phrases, false, songs), done: 0, shown: false });
@@ -61,7 +64,7 @@ export default function Review() {
         PT → {L}
       </button>
       <button role="radio" aria-checked={dir === 'audio'} className={dir === 'audio' ? 'on' : ''} onClick={() => setDir('audio')}>
-        🎧 Só áudio
+        Só áudio
       </button>
     </div>
   );
@@ -84,32 +87,32 @@ export default function Review() {
   if (!session.queue.length)
     return (
       <>
-        <h2>Cards</h2>
+        <h1 className="title page">Cards</h1>
         {decks}
-        <div className="card" style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: 48 }}>🎉</div>
-          <h3>{session.done ? `Ótimo! ${session.done} respostas hoje.` : 'Nada para revisar agora.'}</h3>
+        <div className="empty">
+          <Owl pose={session.done ? 'feliz' : 'dormindo'} size={168} />
+          <h2>{session.done ? `Muito bem, ${session.done} ${session.done === 1 ? 'resposta' : 'respostas'}` : 'Nada para revisar agora'}</h2>
           <p className="mut">
             {st
               ? `Você já viu ${st.seen} de ${st.total} e ${st.firm} estão firmes. Novas cartas entram todo dia; volte amanhã.`
               : 'A revisão espaçada traz cada card de volta na hora certa. Volte amanhã.'}
           </p>
-          <button className="btn ghost" onClick={() => (deck === 'main' ? startReview(true) : openDeck(deck, true))}>
-            Revisão extra (20 aleatórios)
+          <button className="btn" onClick={() => (deck === 'main' ? startReview(true) : openDeck(deck, true))}>
+            Revisão extra, 20 aleatórios
           </button>
         </div>
-        <div className="card">
+        <section className="block">
           <h3>Direção dos cards</h3>
           {dirSeg}
-        </div>
+        </section>
       </>
     );
 
   if (!card) return null;
   const srs = p.srs[card.id];
   const au = dir === 'audio';
-  const front = au ? '🎧 Ouça e tente entender' : dir === 'pt' ? card.pt : card.it;
-  const back = dir === 'pt' ? card.it : au ? `${card.it} — ${card.pt}` : card.pt;
+  const total = session.done + session.queue.length;
+  const ask = au ? 'O que você ouviu?' : dir === 'pt' ? `Como se diz em ${langPt(lang)}?` : card.glyph ? 'Como se lê?' : 'O que quer dizer?';
 
   const reveal = () => {
     setSession({ ...session, shown: true });
@@ -136,79 +139,102 @@ export default function Review() {
   };
 
   return (
-    <>
-      {decks}
-      <div className="row" style={{ alignItems: 'center', marginBottom: 10 }}>
-        <div className="mut">
-          {session.queue.length} restantes {!srs && <b style={{ color: 'var(--acc2)' }}>· novo</b>}
+    <div className="focus review">
+      <Head
+        close
+        onBack={() => go('home')}
+        title={
+          <div className="bar" role="img" aria-label={`${session.done} de ${total} cards`}>
+            <i style={{ transform: `scaleX(${Math.max(session.done / total, 0.03)})` }} />
+          </div>
+        }
+        right={
+          <b className="head-n">
+            {session.done + 1}/{total}
+          </b>
+        }
+      />
+      <div className="focus-b">
+        {decks}
+        <div>
+          <p className="eyebrow">
+            {card.label}
+            {!srs && <span className="new">novo</span>}
+          </p>
+          <h1 className="title">{ask}</h1>
         </div>
-        <div className="mut" style={{ textAlign: 'right' }}>
-          {card.label}
+        <div className="owl-says">
+          <Owl pose="falando" size={112} />
+          <div className="says q">
+            {au && !session.shown ? (
+              <span className="mut">Ouça e tente entender</span>
+            ) : (
+              <b className={card.glyph && dir !== 'pt' ? 'glyph' : ''} lang={dir === 'pt' ? undefined : course.meta.lang}>
+                <Jt text={dir === 'pt' ? card.pt : card.it} />
+              </b>
+            )}
+            {dir !== 'pt' && <Spk text={card.it} big />}
+          </div>
         </div>
-      </div>
-      <div
-        className={`card flash ${session.shown ? 'shown' : ''}`}
-        onClick={session.shown ? undefined : reveal}
-        role={session.shown ? undefined : 'button'}
-        aria-label={session.shown ? undefined : 'Mostrar resposta'}
-      >
-        <div className={`front ${card.glyph && !au && dir !== 'pt' ? 'glyph' : ''}`} style={au ? { fontSize: 20 } : undefined}>
-          <Jt text={front} />
-        </div>
-        {dir !== 'pt' && <Spk text={card.it} />}
-        {session.shown ? (
-          <>
-            <div className="back">
-              {dir === 'pt' ? <Jt text={card.it} ro /> : au ? <><Jt text={card.it} ro /> — {card.pt}</> : back}
+        {session.shown && (
+          <section className="card tint answer pop">
+            <div className="answer-h">
+              <b>{dir === 'pt' ? <Jt text={card.it} ro /> : card.pt}</b>
+              {dir === 'pt' && <Spk text={card.it} big />}
             </div>
-            {dir === 'it' && !card.glyph && ro(card.it) && <div className="ro back-ro">{ro(card.it)}</div>}
+            {dir !== 'pt' && !card.glyph && ro(card.it) && <div className="ro">{ro(card.it)}</div>}
             {card.info && <div className="card-info">{card.info}</div>}
+            {card.ex && (
+              <div className="answer-ex">
+                {(card.w || card.glyph) && <Spk text={card.ex} />}
+                <span>
+                  <b>
+                    <Jt text={card.ex} ro />
+                  </b>
+                  {card.exPt && <span className="mut">{card.exPt}</span>}
+                </span>
+              </div>
+            )}
             {card.glyph && (
-              <div onClick={(e) => e.stopPropagation()}>
-                <button className={`btn sm write-btn ${writing ? 'ghost' : ''}`} onClick={() => setWriting((x) => !x)}>
-                  {writing ? '✕ Fechar a escrita' : '✍️ Treinar a escrita'}
+              <div>
+                <button className="btn ghost sm" onClick={() => setWriting((x) => !x)}>
+                  <Ic name={writing ? 'x' : 'pencil'} size={18} /> {writing ? 'Fechar a escrita' : 'Treinar a escrita'}
                 </button>
                 {writing && <KanaWrite key={card.id} ch={card.it} />}
               </div>
             )}
-            {dir === 'pt' && <Spk text={card.it} />}
-            {card.ex && (
-              <div className="ex">
-                <Jt text={card.ex} ro /> {(card.w || card.glyph) && <Spk text={card.ex} />}
-              </div>
-            )}
-            {card.exPt && <div className="mut">{card.exPt}</div>}
+          </section>
+        )}
+        <details className="dir-foot">
+          <summary>Direção dos cards</summary>
+          {dirSeg}
+        </details>
+      </div>
+      <footer className="focus-f">
+        {session.shown ? (
+          <>
+            <p className="f-label">Como foi lembrar?</p>
+            <div className="grades">
+              <button className="btn ghost g0" onClick={() => grade(0)}>
+                Errei<small>volta agora</small>
+              </button>
+              <button className="btn ghost" onClick={() => grade(1)}>
+                Difícil<small>{gradeLabel(1, srs)}</small>
+              </button>
+              <button className="btn" onClick={() => grade(2)}>
+                Bom<small>{gradeLabel(2, srs)}</small>
+              </button>
+              <button className="btn ghost" onClick={() => grade(3)}>
+                Fácil<small>{gradeLabel(3, srs)}</small>
+              </button>
+            </div>
           </>
         ) : (
-          <div className="mut" style={{ marginTop: 16 }}>
-            Toque para ver a resposta
-          </div>
+          <button className="btn lg" onClick={reveal}>
+            Mostrar resposta
+          </button>
         )}
-      </div>
-      {session.shown ? (
-        <div className="grades">
-          <button className="g0" onClick={() => grade(0)}>
-            Errei<small>agora</small>
-          </button>
-          <button onClick={() => grade(1)}>
-            Difícil<small>{gradeLabel(1, srs)}</small>
-          </button>
-          <button onClick={() => grade(2)}>
-            Bom<small>{gradeLabel(2, srs)}</small>
-          </button>
-          <button className="g3" onClick={() => grade(3)}>
-            Fácil<small>{gradeLabel(3, srs)}</small>
-          </button>
-        </div>
-      ) : (
-        <button className="btn" onClick={reveal}>
-          Mostrar resposta
-        </button>
-      )}
-      <div className="dir-foot">
-        <span className="mut">Direção dos cards</span>
-        {dirSeg}
-      </div>
-    </>
+      </footer>
+    </div>
   );
 }

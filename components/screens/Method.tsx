@@ -1,12 +1,20 @@
 'use client';
 import { furiHtml } from '@/lib/kana';
+import { useEffect, useRef } from 'react';
 import { useCourse } from '@/lib/nav';
+import Ic from '../icons';
+import { Head, OwlSays } from '../ui';
 
 export default function Method() {
-  const { course } = useCourse();
+  const { course, go, param } = useCourse();
+  const imm = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (param?.at === 'imm') requestAnimationFrame(() => imm.current?.scrollIntoView({ block: 'start' }));
+  }, [param]);
   return (
     <>
-      <h2>O método</h2>
+      <Head onBack={() => go('more')} title="O método" />
+      <OwlSays pose="falando">A gente aprende uma língua quando entende mensagens nela, não quando decora regras.</OwlSays>
       <div className="card">
         <h3>Stephen Krashen e o Natural Approach</h3>
         <p>
@@ -21,7 +29,7 @@ export default function Method() {
           <b>Aquisição × aprendizagem:</b> gramática decorada ajuda a revisar o que você fala, mas a fluência vem da
           exposição repetida.
         </p>
-        <p style={{ marginBottom: 0 }}>
+        <p>
           <b>Filtro afetivo:</b> ansiedade e medo de errar bloqueiam a aquisição. Por isso música funciona tão bem: é
           prazeroso e você repete sem perceber.
         </p>
@@ -29,28 +37,28 @@ export default function Method() {
       <div className="card">
         <h3>Como este app aplica</h3>
         <p>
-          🎵 <b>Uma música por semana</b>, ouvida todo dia de jeitos diferentes (às cegas, com letra, passiva, cantando
+          <Ic name="vinil" size={20} /> <b>Uma música por semana</b>, ouvida todo dia de jeitos diferentes (às cegas, com letra, passiva, cantando
           junto).
         </p>
         <p>
-          🗂️ <b>Cards com revisão espaçada</b> como apoio, incluindo o modo só áudio para treinar o ouvido.
+          <Ic name="cards" size={20} /> <b>Cards com revisão espaçada</b> como apoio, incluindo o modo só áudio para treinar o ouvido.
         </p>
         <p>
-          ✍️ <b>Frases suas</b>, com a cena em que você ouviu: o que você pega de ouvido vale mais do que qualquer lista
+          <Ic name="note" size={20} /> <b>Frases suas</b>, com a cena em que você ouviu: o que você pega de ouvido vale mais do que qualquer lista
           pronta.
         </p>
-        <p style={{ marginBottom: 0 }}>
-          👨‍👩‍👧 <b>Em família</b>: cada um tem seu login e progresso; as letras são compartilhadas com a família.
+        <p>
+          <Ic name="users" size={20} /> <b>Em família</b>: cada um tem seu login e progresso; as letras são compartilhadas com a família.
         </p>
       </div>
-      <div className="card">
-        <h3>🎧 Imersão: o volume que falta</h3>
+      <div className="card anchor" ref={imm}>
+        <h3>Imersão: o volume que falta</h3>
         <p>
           A música da semana é o estudo <b>intensivo</b>. Krashen também pede volume: horas de escuta <b>extensiva</b>,
-          sem pausar nem traduzir. Registre os minutos na tela Início.
+          sem pausar nem traduzir. Registre os minutos na aba Mais.
         </p>
         <div dangerouslySetInnerHTML={{ __html: furiHtml(course.meta.imm) }} />
-        <p style={{ marginBottom: 0 }}>
+        <p>
           <b>Truque:</b> filmes que vocês já conhecem de cor em português, assistidos no idioma novo. Como vocês já sabem a
           história, quase tudo vira input compreensível.
         </p>

@@ -2,6 +2,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { useCourse } from '@/lib/nav';
 import { langPt } from '@/lib/langs';
+import { Owl } from '../ui';
 
 /** Jogo (masmorra). Por enquanto só no italiano; roda isolado num iframe para não misturar CSS e scripts com o app. */
 export default function Game() {
@@ -30,12 +31,10 @@ export default function Game() {
   }
   return (
     <>
-      <h2>🎮 Jogo</h2>
-      <div className="card game-soon">
-        <div className="gs-art" aria-hidden="true">
-          🗝️ 🧪 ⚔️ 🎒
-        </div>
-        <span className="chip gs-tag">Em breve</span>
+      <h1 className="title page">Jogo</h1>
+      <div className="empty">
+        <Owl pose="dormindo" size={168} />
+        <span className="chip">Em breve</span>
         <h3>Uma masmorra cheia de tesouros</h3>
         <p className="mut">
           O jogo já está no italiano. Em {langPt(lang)}, ele chega quando as palavras das semanas estiverem prontas para virar

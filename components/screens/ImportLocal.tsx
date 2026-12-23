@@ -1,4 +1,5 @@
 'use client';
+import Ic from '../icons';
 import { useEffect, useState } from 'react';
 import { useStore, OLD_KEY, importedKey } from '@/lib/store';
 import { useApp } from '@/lib/nav';
@@ -57,7 +58,7 @@ export default function ImportLocal() {
       </p>
       {profiles.map((p, i) => (
         <button key={i} className="langcard" onClick={() => pick(i)} disabled={busy}>
-          <span className="flag">👤</span>
+          <Ic name="user" size={32} />
           <span className="t">
             <b>{p.name}</b>
             <span className="mut">{p.summary}</span>
@@ -74,9 +75,9 @@ export default function ImportLocal() {
         </p>
       )}
       <div className="card" style={{ marginTop: 16 }}>
-        <p className="mut" style={{ marginTop: 0 }}>
+        <p className="mut">
           Vai estudar na família de outra pessoa? Entre nela <b>antes</b> de importar, para as letras irem para o lugar
-          certo. Depois volte aqui por ⚙️ → Importar de novo.
+          certo. Depois volte aqui por Ajustes, Importar de novo.
         </p>
         <button
           className="btn ghost sm"

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { Owl } from '@/components/ui';
 
 export default function Login() {
   const sb = useMemo(() => (typeof window === 'undefined' ? (null as any) : createClient()), []);
@@ -61,10 +62,9 @@ export default function Login() {
   return (
     <main>
       <div className="login">
-        <h1>
-          Ascolto <span>em Família</span>
-        </h1>
-        <p className="mut">Aprenda idiomas com música, pelo método natural.</p>
+        <Owl pose="feliz" size={176} />
+        <h1>Ascolto</h1>
+        <p>Aprenda idiomas com música, pelo método natural.</p>
         <div className="card">
           {step === 'quick' ? (
             <>
@@ -84,7 +84,7 @@ export default function Login() {
                 </button>
               </div>
               <p className="mut">Você testa tudo na hora. Se gostar, salva a conta com o seu e-mail depois, sem perder nada.</p>
-              <p className="mut" style={{ marginBottom: 0 }}>
+              <p className="mut">
                 Já tem conta?{' '}
                 <a href="#" onClick={(e) => (e.preventDefault(), setMsg(''), setStep('email'))}>
                   Entrar com e-mail
@@ -112,7 +112,7 @@ export default function Login() {
                   {busy ? 'Enviando…' : 'Receber link de acesso'}
                 </button>
               </div>
-              <p className="mut" style={{ marginBottom: 0 }}>
+              <p className="mut">
                 Sem senha: mandamos um link de acesso para o seu e-mail. Primeira vez? A conta é criada automaticamente.{' '}
                 <a href="#" onClick={(e) => (e.preventDefault(), setMsg(''), setStep('quick'))}>
                   Voltar
@@ -121,7 +121,7 @@ export default function Login() {
             </>
           ) : (
             <>
-              <p style={{ marginTop: 0 }}>
+              <p>
                 Enviamos um e-mail para <b>{email}</b>. <b>Toque no link do e-mail neste mesmo aparelho</b> para entrar.
               </p>
               <p className="mut">Se o e-mail trouxer um código, você também pode digitar aqui:</p>
@@ -141,7 +141,7 @@ export default function Login() {
                   {busy ? 'Entrando…' : 'Entrar'}
                 </button>
               </div>
-              <p className="mut" style={{ marginBottom: 0 }}>
+              <p className="mut">
                 Não chegou? Olhe o spam.{' '}
                 <a href="#" onClick={(e) => (e.preventDefault(), setStep('email'), setCode(''))}>
                   Usar outro e-mail

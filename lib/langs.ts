@@ -16,7 +16,3 @@ export const JA_WRITING = `ESCRITA DO JAPONÊS (obrigatório):
 - Nas frases de exemplo, cards e falas, separe as palavras com um espaço, como nos livros infantis japoneses: 私[わたし]は 学生[がくせい]です。
 - Nas explicações em português, a primeira vez que citar uma palavra japonesa, coloque o romaji (Hepburn) entre parênteses: ありがとう (arigatō).
 - O aluno é brasileiro e está começando: prefira palavras do dia a dia, e explique a gramática com comparações com o português.`;
-
-/** Ilustrações das páginas por idioma (italiano e alemão usam as mesmas; japonês tem as suas). */
-export const banner = (lang: string, kind: 'semana' | 'trilha') =>
-  lang === 'ja' ? `/media/ja-${kind}.webp` : `/media/banner-${kind}.webp`;

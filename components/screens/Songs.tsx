@@ -6,6 +6,8 @@ import { useCourse } from '@/lib/nav';
 import { LEVELS, parseDuration, songFit, userLevel } from '@/lib/level';
 import LyricsSearch from '../LyricsSearch';
 import AiProgress from '../AiProgress';
+import Ic from '../icons';
+import { FitDot, Head } from '../ui';
 
 export default function Songs() {
   const s = useStore();
@@ -92,7 +94,7 @@ export default function Songs() {
     const owner = s.members.find((m) => m.id === song.user_id)?.name;
     return (
       <button className="wk" onClick={() => go('song', song.id)}>
-        <div className="n">{f.emoji}</div>
+        <FitDot fit={f} size={40} />
         <div className="t">
           <div>{song.title}</div>
           <div className="mut">
@@ -112,23 +114,18 @@ export default function Songs() {
 
   return (
     <>
-      <nav className="crumbs" aria-label="Você está em">
-        <button onClick={() => go('weeks', { open: 'fav' })}>Trilha</button>
-        <span aria-hidden="true">/</span>
-        <button onClick={() => go('weeks', { open: 'fav' })}>Minhas favoritas</button>
-      </nav>
-      <h2>Adicionar favorita</h2>
+      <Head onBack={() => go('weeks', { open: 'fav' })} title="Minhas músicas" />
       <p className="mut">
         Traga as músicas que você ama: a IA mede o nível, compara com o seu (<b>{LEVELS[level]}</b>) e monta a aula.
       </p>
 
       {!open ? (
         <button className="btn" onClick={() => setOpen(true)} style={{ marginBottom: 14 }}>
-          🎤 Adicionar uma música que eu amo
+          <Ic name="musicplus" size={22} /> Adicionar uma música
         </button>
       ) : (
         <div className="card">
-          <h3>🎤 Nova música</h3>
+          <h3>Nova música</h3>
           <label>Música</label>
           <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="ex.: Baciami ancora" enterKeyHint="next" />
           <label>Artista</label>
@@ -136,10 +133,10 @@ export default function Songs() {
           {q && (
             <div className="links">
               <a href={`https://www.google.com/search?q=${q}%20${course.meta.lyr}`} target="_blank" rel="noopener">
-                📄 Buscar letra
+                <Ic name="lupa" size={18} /> Buscar letra
               </a>
               <a href={`https://www.youtube.com/results?search_query=${q}`} target="_blank" rel="noopener">
-                ▶️ YouTube
+                <Ic name="yt" size={20} /> YouTube
               </a>
             </div>
           )}
@@ -158,7 +155,7 @@ export default function Songs() {
           <input value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="ex.: 3:45 ou 3.45" inputMode="decimal" enterKeyHint="done" />
           <div className="row" style={{ marginTop: 12 }}>
             <button className="btn sm" onClick={analyze} disabled={busy}>
-              {busy ? 'Analisando…' : '✨ Analisar e montar a aula'}
+              {busy ? 'Analisando…' : 'Analisar e montar a aula'}
             </button>
             <button className="btn ghost sm" onClick={() => setOpen(false)} disabled={busy}>
               Cancelar
@@ -185,7 +182,7 @@ export default function Songs() {
               steps={['Lendo a letra…', 'Medindo velocidade e vocabulário…', 'Comparando com o seu nível…', 'Montando a aula e os cards…', 'Procurando músicas parecidas…']}
             />
           )}
-          <p className="mut" style={{ marginBottom: 0 }}>
+          <p className="mut">
             Seu nível em {course.meta.name}: <b>{LEVELS[level]}</b>.{' '}
             <a href="#" onClick={(e) => (e.preventDefault(), go('settings'))}>
               Mudar
@@ -204,7 +201,7 @@ export default function Songs() {
 
       {family.length > 0 && (
         <>
-          <h3 style={{ margin: '18px 0 10px', color: 'var(--mut)' }}>Da família</h3>
+          <h3 className="sub-h">Da família</h3>
           {family.map((song) => (
             <Row key={song.id} song={song} />
           ))}

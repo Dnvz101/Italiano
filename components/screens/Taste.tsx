@@ -6,7 +6,8 @@ import { useCourse } from '@/lib/nav';
 import { LEVELS, songFit, userLevel, langPt } from '@/lib/level';
 import type { MusicProfile } from '@/lib/types';
 import AiProgress from '../AiProgress';
-import Icon from '../Icon';
+import Ic from '../icons';
+import { FitDot, Head } from '../ui';
 
 const GENRES: Record<string, string[]> = {
   it: ['Pop', 'Cantautori (MPB italiana)', 'Rap / Trap', 'Indie', 'Rock', 'Romântica', 'Dançante', 'Eletrônica', 'Acústico'],
@@ -75,16 +76,11 @@ export default function Taste() {
 
   return (
     <>
-      <nav className="crumbs" aria-label="Você está em">
-        <button onClick={() => go('home')}>Início</button>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Perfil musical</span>
-      </nav>
-      <h2 className="ih"><Icon name="perfil-musical" size={34} /> Perfil musical</h2>
+      <Head onBack={() => go('more')} title="Perfil musical" />
 
       {editing ? (
         <div className="card">
-          <p className="mut" style={{ marginTop: 0 }}>
+          <p className="mut">
             Conte o que você gosta de ouvir. O app procura artistas em {langPt(lang)} com a mesma vibe e
             músicas boas para o seu nível ({LEVELS[level]}).
           </p>
@@ -133,7 +129,7 @@ export default function Taste() {
 
           <div style={{ marginTop: 16 }}>
             <button className="btn" onClick={generate} disabled={busy}>
-              {busy ? 'Procurando músicas para você…' : '✨ Montar minhas sugestões'}
+              {busy ? 'Procurando músicas para você…' : 'Montar minhas sugestões'}
             </button>
           </div>
           {busy && (
@@ -153,7 +149,7 @@ export default function Taste() {
         mp.sugg && (
           <>
             <div className="card taste-sum">
-              <p style={{ marginTop: 0 }}>{mp.sugg.summary}</p>
+              <p>{mp.sugg.summary}</p>
               <div>
                 {[...mp.genres, ...mp.artists].map((g) => (
                   <span key={g} className="chip">
@@ -166,7 +162,7 @@ export default function Taste() {
                   Mudar meu gosto
                 </button>
                 <button className="btn ghost sm" onClick={generate} disabled={busy}>
-                  {busy ? 'Procurando…' : '🔄 Outras sugestões'}
+                  {busy ? 'Procurando…' : 'Outras sugestões'}
                 </button>
               </div>
               {busy && (
@@ -179,13 +175,21 @@ export default function Taste() {
             </div>
 
             <p className="mut">
-              🟢 no seu nível · 🔵 mais fácil, ótima para cantar junto · 🟠 desafio. Toque em <b>⭐ Estudar</b> para trazer a
-              letra e virar favorita.
+              <span className="legend">
+                <FitDot fit={songFit(level, level)} size={20} /> no seu nível
+              </span>
+              <span className="legend">
+                <FitDot fit={songFit(level - 1, level)} size={20} /> mais fácil, para cantar junto
+              </span>
+              <span className="legend">
+                <FitDot fit={songFit(level + 2, level)} size={20} /> desafio
+              </span>
+              Toque em <b>Estudar</b> para trazer a letra para as suas músicas.
             </p>
 
             {mp.sugg.artists.map((a) => (
               <div key={a.name} className="card artist">
-                <h3 style={{ margin: 0 }}>{a.name}</h3>
+                <h3>{a.name}</h3>
                 <p className="mut" style={{ margin: '4px 0 6px' }}>
                   {a.why}
                 </p>
@@ -195,9 +199,7 @@ export default function Taste() {
                   const got = have.has(norm(x.title));
                   return (
                     <div key={x.title} className="tsong">
-                      <span className="tfit" title={f.title}>
-                        {f.emoji}
-                      </span>
+                      <FitDot fit={f} size={32} />
                       <div className="t">
                         <b>{x.title}</b>
                         <div className="mut">
@@ -207,13 +209,13 @@ export default function Taste() {
                       </div>
                       <div className="tact">
                         <a className="spk" href={`https://www.youtube.com/results?search_query=${q}`} target="_blank" rel="noopener" aria-label="Ouvir no YouTube">
-                          ▶️
+                          <Ic name="play" size={18} />
                         </a>
                         {got ? (
-                          <span className="mut tgot">✓ favorita</span>
+                          <span className="mut tgot">adicionada</span>
                         ) : (
                           <button className="btn sm tstudy" onClick={() => go('songs', { title: x.title, artist: a.name, auto: true })}>
-                            ⭐ Estudar
+                            Estudar
                           </button>
                         )}
                       </div>

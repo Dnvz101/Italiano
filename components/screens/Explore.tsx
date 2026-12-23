@@ -4,6 +4,8 @@ import { useStore } from '@/lib/store';
 import { useCourse } from '@/lib/nav';
 import { OBJECTS, say, type Noun } from '@/lib/objects';
 import SayIt from '../SayIt';
+import Ic from '../icons';
+import { Head, Owl } from '../ui';
 import { langPt } from '@/lib/level';
 import { romaji, toHira } from '@/lib/kana';
 
@@ -85,7 +87,7 @@ export default function Explore() {
         const n = noun(cls);
         if (n) {
           clearTimeout(toastT.current);
-          setToast(`🎉 Nova descoberta: ${say(n)}! (${Object.keys(nf).length}/${TOTAL})`);
+          setToast(`Nova descoberta: ${say(n)}! (${Object.keys(nf).length}/${TOTAL})`);
           toastT.current = setTimeout(() => setToast(''), 2600);
           speak(say(n));
         }
@@ -213,13 +215,7 @@ export default function Explore() {
 
   return (
     <>
-      <nav className="crumbs" aria-label="Você está em">
-        <button onClick={() => go('home')}>Início</button>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Explorar</span>
-      </nav>
-      <h2>📷 Explorar com a câmera</h2>
-
+      <Head onBack={() => go('more')} title="Explorar com a câmera" />
       <div className={`ar-stage ${status}`} ref={stage}>
         <video ref={video} className="ar-video" muted playsInline aria-label="Imagem da câmera" />
         {status === 'live' &&
@@ -247,13 +243,14 @@ export default function Explore() {
               </>
             ) : (
               <>
+                <Owl pose="apontando" size={120} />
                 <p className="ar-big">Aponte a câmera para as coisas da sua casa</p>
                 <p className="mut">
                   Xícara, cadeira, celular, gato, banana… O nome aparece em {langPt(lang)} em cima de cada coisa. Toque
                   no nome para ouvir e repetir.
                 </p>
                 <button className="btn" onClick={start}>
-                  📷 Abrir a câmera
+                  <Ic name="camera" size={22} /> Abrir a câmera
                 </button>
                 {err && <p className="err">{err}</p>}
               </>
@@ -263,7 +260,7 @@ export default function Explore() {
         {status === 'live' && (
           <div className="ar-bar">
             <button className="ar-btn" onClick={toggleFreeze}>
-              {frozen ? '▶️ Continuar' : '⏸️ Congelar'}
+              <Ic name={frozen ? 'play' : 'pause'} size={18} /> {frozen ? 'Continuar' : 'Congelar'}
             </button>
             <span className="ar-count">
               {count}/{TOTAL}
@@ -280,11 +277,11 @@ export default function Explore() {
       <div className="ar-legend mut">
         {lang === 'ja' ? (
           <>
-            Japonês não tem artigo nem gênero 🎉 · a palavra e, ao lado, <span className="g-j">a leitura em kana</span>
+            Japonês não tem artigo nem gênero · a palavra e, ao lado, <span className="g-j">a leitura em kana</span>
           </>
         ) : lang === 'en' ? (
           <>
-            Inglês não tem gênero 🎉 · <span className="g-n">a / an</span> antes da palavra (an antes de som de vogal)
+            Inglês não tem gênero · <span className="g-n">a / an</span> antes da palavra (an antes de som de vogal)
           </>
         ) : lang === 'de' ? (
           <>
@@ -325,20 +322,19 @@ export default function Explore() {
           />
           <button
             className="btn ghost sm"
-            style={{ marginTop: 10 }}
             onClick={async () => {
               await s.addPhrase(lang, say(selN), OBJECTS[sel].pt, 'Explorar com a câmera');
               alert(lang === 'ja' ? 'Virou card! Ele aparece na revisão da aba Cards.' : 'Virou card na aba Frases!');
             }}
           >
-            ➕ Virar card
+            <Ic name="plus" size={16} /> Virar card
           </button>
         </div>
       )}
 
       <div className="card">
         <h3>
-          🏆 Sua coleção: {count} de {TOTAL}
+          Sua coleção: {count} de {TOTAL}
         </h3>
         <div className="prog">
           <i style={{ transform: `scaleX(${count / TOTAL})` }} />
@@ -357,7 +353,7 @@ export default function Explore() {
               })}
           </div>
         ) : (
-          <p className="mut" style={{ marginBottom: 0 }}>
+          <p className="mut">
             Cada coisa nova que a câmera reconhece entra aqui. Quem da família descobre mais?
           </p>
         )}

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import Ic from './icons';
 import type { LyricsResult } from '@/lib/lyrics-provider';
 
 const fmt = (s: number | null) => (s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '');
@@ -59,7 +60,7 @@ export default function LyricsSearch({
   return (
     <div className="lsearch">
       <button type="button" className="btn ghost sm" onClick={search} disabled={busy}>
-        {busy ? 'Buscando…' : '🔎 Buscar letra automaticamente'}
+        <Ic name="lupa" size={18} /> {busy ? 'Buscando…' : 'Buscar a letra'}
       </button>
       {results && results.length > 1 && (
         <div className="lresults">

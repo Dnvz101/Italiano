@@ -8,7 +8,9 @@ import { say } from '@/lib/voice';
 import type { Session } from '@/lib/types';
 import LangPicker from './screens/LangPicker';
 import Home from './screens/Home';
-import Weeks from './screens/Weeks';
+import Day from './screens/Day';
+import Done from './screens/Done';
+import More from './screens/More';
 import Songs from './screens/Songs';
 import SongView from './screens/Song';
 import WeekView from './screens/Week';
@@ -23,20 +25,22 @@ import Explore from './screens/Explore';
 import Admin from './screens/Admin';
 import Game from './screens/Game';
 import { kanaPending } from './KanaPractice';
-import Icon, { type IconName } from './Icon';
-import Line from './Line';
-import { Flag } from './icons';
+import Ic, { Flag, type IcName } from './icons';
+import { dueList, streak } from '@/lib/course';
 
-const TABS: [View, IconName, string][] = [
-  ['home', 'home', 'Início'],
-  ['weeks', 'trilha', 'Trilha'],
-  ['chat', 'conversa', 'Conversa'],
+const TABS: [View, IcName, string][] = [
+  ['home', 'path', 'Trilha'],
   ['review', 'cards', 'Cards'],
-  ['mine', 'frases', 'Frases'],
+  ['chat', 'conversa', 'Conversa'],
   ['game', 'game', 'Jogo'],
+  ['more', 'more', 'Mais'],
 ];
-// a aba "Trilha" também cobre semanas, favoritas e músicas
-const tabOf = (v: View): View => (v === 'week' || v === 'songs' || v === 'song' ? 'weeks' : v === 'taste' || v === 'explore' ? 'home' : v);
+// telas internas acendem a aba de onde elas vêm
+const TRAIL: View[] = ['home', 'weeks', 'day', 'done', 'week', 'songs', 'song'];
+const tabOf = (v: View): View =>
+  TRAIL.includes(v) ? 'home' : ['mine', 'method', 'settings', 'admin', 'taste', 'explore', 'lang', 'more'].includes(v) ? 'more' : v;
+// telas de estudo: sem a barra de baixo, para uma coisa de cada vez
+const FOCUS: View[] = ['day', 'done', 'week', 'song'];
 
 export default function App() {
   const s = useStore();
@@ -65,11 +69,11 @@ export default function App() {
     return () => document.documentElement.classList.remove('app-shell');
   }, []);
 
-  // cada idioma pode ter sua paleta (o japonês é vermelho, preto e branco)
+  // cada idioma pode ter sua paleta (o japonês é vermelho)
   useEffect(() => {
     document.documentElement.dataset.lang = lang || '';
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', lang === 'ja' ? '#fbfaf8' : '#f7faf9');
+    if (meta) meta.setAttribute('content', '#ffffff');
   }, [lang]);
 
   const go = useCallback((v: View, p: any = null) => {
@@ -147,7 +151,10 @@ export default function App() {
   const Screen = {
     lang: LangPicker,
     home: Home,
-    weeks: Weeks,
+    weeks: Home,
+    day: Day,
+    done: Done,
+    more: More,
     week: WeekView,
     songs: Songs,
     song: SongView,
@@ -165,6 +172,10 @@ export default function App() {
   const showNav = lang && shown !== 'lang' && shown !== 'import';
 
   const active = tabOf(shown);
+  const focus = FOCUS.includes(shown) || (shown === 'review' && !!session?.queue.length);
+  const { due, fresh } = course && progress ? dueList(course, progress, phrases, songs) : { due: [], fresh: [] };
+  const nCards = due.length + Math.min(fresh.length, 10);
+  const nDays = streak(s.days);
   const kanaDot = kanaPending(course, progress);
   const tabButtons = TABS.map(([k, ic, l]) => (
     <button
@@ -173,62 +184,56 @@ export default function App() {
       aria-current={active === k ? 'page' : undefined}
       onClick={() => (k === 'review' ? startReview() : go(k))}
     >
-      <Icon name={ic} size={28} className="nav-ic" />
-      {k === 'review' && kanaDot > 0 && <i className="tab-dot" aria-label="treino de kana pendente" />}
-      <span>{k === 'mine' && lang === 'ja' ? 'Escrita' : l}</span>
+      <span className="nav-ic">
+        <Ic name={ic} size={26} />
+        {k === 'review' && kanaDot > 0 && <i className="tab-dot" aria-label="treino de kana pendente" />}
+      </span>
+      <span>{l}</span>
     </button>
   ));
 
   return (
     <AppContext.Provider value={ctx}>
-      <div className={`shell ${showNav ? 'with-nav' : ''}`}>
+      <div className={`shell ${showNav ? 'with-nav' : ''} ${focus ? 'is-focus' : ''}`}>
         {showNav && (
           <aside className="side" aria-label="Menu">
-            <div className="brand">
+            <button className="brand" onClick={() => go('home')}>
               Ascolto
-              <span>em Família</span>
-            </div>
+            </button>
             <nav className="side-nav">{tabButtons}</nav>
             <div className="side-foot">
-              <button className="side-lang" onClick={() => go('lang')}>
-                <b aria-hidden="true">{course?.meta.flag}</b> {course?.meta.name}
-                <span className="mut">trocar</span>
+              <button onClick={() => go('lang')}>
+                <Flag lang={course!.meta.lang} size={28} /> {course?.meta.name}
               </button>
-              <button className={`side-set ${shown === 'method' ? 'on' : ''}`} onClick={() => go('method')}>
-                <Icon name="metodo" size={22} /> O método
-              </button>
-              <button className={`side-set ${shown === 'settings' ? 'on' : ''}`} onClick={() => go('settings')}>
-                <Icon name="ajustes" size={22} /> Ajustes
+              <button className={shown === 'settings' ? 'on' : ''} onClick={() => go('settings')}>
+                <Ic name="gear" size={24} /> Ajustes
               </button>
             </div>
           </aside>
         )}
-        <div className={`content ${shown === 'game' && course?.meta.lang === 'it' ? 'game-mode' : ''}`}>
-          <header className="topbar">
-            <h1>
-              <button className="brand-home" onClick={() => go('home')} aria-label="Início">
-                <Line name="home" size={30} stroke={2.6} />
+        <div className={`content ${shown === 'game' && course?.meta.lang === 'it' ? 'game-mode' : ''} ${shown === 'done' ? 'is-done' : ''}`}>
+          {(shown === 'home' || shown === 'weeks') && course && (
+            <header className="topbar">
+              <button className="top-lang" onClick={() => go('lang')} aria-label={`Trocar idioma: ${course.meta.name}`}>
+                <Flag lang={course.meta.lang} size={30} /> {course.meta.name}
               </button>
-              Ascolto <span>{course ? course.meta.name : 'em Família'}</span>
-            </h1>
-            <button className="top-pill" onClick={() => go('lang')} aria-label="Trocar idioma">
-              {course ? <Flag lang={course.meta.lang} /> : '🌍'}
-            </button>
-            {course && (
-              <button className={`top-round ${shown === 'method' ? 'on' : ''}`} onClick={() => go('method')} aria-label="O método">
-                <Line name="metodo" size={22} stroke={2.2} />
+              <span className="top-n gold" title="Dias seguidos">
+                <Ic name="fire" size={26} />
+                <span className="sr">Dias seguidos: </span>
+                {nDays}
+              </span>
+              <button className="top-n" onClick={() => startReview(!nCards)} aria-label={`${nCards} cards para hoje`}>
+                <Ic name="cards" size={26} />
+                {nCards}
               </button>
-            )}
-            <button className="top-round" onClick={() => go('settings')} aria-label="Configurações">
-              <Line name="gear" size={22} stroke={2.2} />
-            </button>
-          </header>
+            </header>
+          )}
           {s.saveError && <div className="banner">{s.saveError}</div>}
-          <main>
+          <main key={shown === 'weeks' ? 'home' : shown}>
             <Screen />
           </main>
         </div>
-        {showNav && <nav className="tabbar">{tabButtons}</nav>}
+        {showNav && !focus && <nav className="tabbar">{tabButtons}</nav>}
       </div>
     </AppContext.Provider>
   );

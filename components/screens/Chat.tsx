@@ -8,18 +8,19 @@ import { currentWeek } from '@/lib/course';
 import { userLevel, LEVELS, langPt } from '@/lib/level';
 import { useListen } from '@/lib/listen';
 import Spk from '../Spk';
-import Icon from '../Icon';
+import Ic, { type IcName } from '../icons';
+import { Owl } from '../ui';
 
 type Msg = { role: 'ai' | 'me'; text: string; tr?: string; recast?: string; tip?: string };
-type Topic = { id: string; label: string; title?: string; artist?: string; theme?: string; vocab?: string[]; free?: string };
+type Topic = { id: string; label: string; icon: IcName; title?: string; artist?: string; theme?: string; vocab?: string[]; free?: string };
 
-const FREE: [string, string][] = [
-  ['apresentar', '👋 Apresentar-se'],
-  ['comida', '🍝 Comida'],
-  ['viagem', '✈️ Viagem'],
-  ['familia', '👨‍👩‍👧 Família'],
-  ['trabalho', '💼 Trabalho'],
-  ['fds', '🌅 Fim de semana'],
+const FREE: [string, string, IcName][] = [
+  ['apresentar', 'Apresentar-se', 'hand'],
+  ['comida', 'Comida', 'food'],
+  ['viagem', 'Viagem', 'plane'],
+  ['familia', 'Família', 'users'],
+  ['trabalho', 'Trabalho', 'work'],
+  ['fds', 'Fim de semana', 'sun'],
 ];
 
 const storeKey = (uid: string, lang: string) => `ascolto-chat:${uid}:${lang}`;
@@ -33,7 +34,7 @@ export default function Chat() {
     const w =
       course.weeks.find((x) => x.n === currentWeek(p) && x.kind !== 'kana') || course.weeks.find((x) => x.kind !== 'kana') || course.weeks[0];
     const list: Topic[] = [
-      { id: 'w' + w.n, label: `🎵 ${w.title}`, title: w.title, artist: w.artist, theme: w.theme, vocab: w.cards.map((c) => c[0]) },
+      { id: 'w' + w.n, label: w.title, icon: 'vinil', title: w.title, artist: w.artist, theme: w.theme, vocab: w.cards.map((c) => c[0]) },
     ];
     songs
       .filter((x) => x.user_id === s.userId)
@@ -41,7 +42,8 @@ export default function Chat() {
       .forEach((x) =>
         list.push({
           id: 's:' + x.id,
-          label: `⭐ ${x.title}`,
+          label: x.title,
+          icon: 'music',
           title: x.title,
           artist: x.artist,
           theme: x.analysis?.theme,
@@ -53,10 +55,11 @@ export default function Chat() {
     if (fav.length || mp?.genres?.length)
       list.push({
         id: 'gosto',
-        label: '🎧 Minhas músicas',
+        label: 'Meu gosto musical',
+        icon: 'fones',
         free: `o gosto musical do aluno: ${[...(mp?.genres || []), ...fav].join(', ')}`,
       });
-    FREE.forEach(([id, label]) => list.push({ id, label, free: label.replace(/^\S+\s/, '') }));
+    FREE.forEach(([id, label, icon]) => list.push({ id, label, icon, free: label }));
     return list;
   }, [course, p, songs, s.userId, s.profile.settings.music, lang]);
 
@@ -163,7 +166,7 @@ export default function Chat() {
 
   return (
     <>
-      <h2 className="ih"><Icon name="conversa" size={34} /> Conversa</h2>
+      <h1 className="title page">Conversa</h1>
       <p className="mut lead">
         Converse em {langPt(lang)} no seu nível ({LEVELS[level]}). Pode falar ou escrever, e se não souber
         dizer algo, escreva em português. Os erros viram dicas, não broncas.
@@ -178,7 +181,7 @@ export default function Chat() {
             className={`topic ${t.id === topicId ? 'on' : ''}`}
             onClick={() => pickTopic(t.id)}
           >
-            {t.label}
+            <Ic name={t.icon} size={18} /> {t.label}
           </button>
         ))}
       </div>
@@ -186,9 +189,8 @@ export default function Chat() {
       <div className="chat" aria-live="polite">
         {!msgs.length && !busy && (
           <div className="chat-empty">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="illus" src="/illustrations/conversa.webp" alt="" width={112} height={108} />
-            <p className="mut">A conversa começa sobre {topic.title ? `"${topic.title}"` : topic.free?.toLowerCase()}.</p>
+            <Owl pose="falando" size={148} />
+            <p>A conversa começa sobre {topic.title ? `"${topic.title}"` : topic.free?.toLowerCase()}.</p>
             <button className="btn" onClick={() => ask([])}>
               Começar conversa
             </button>
@@ -239,7 +241,7 @@ export default function Chat() {
             {err}{' '}
             {limitUrl && limitUrl !== '#' && (
               <a href={limitUrl} target="_blank" rel="noopener">
-                ☕ Apoiar
+                Apoiar
               </a>
             )}{' '}
             <button className="link" onClick={() => ask(msgs)}>
@@ -259,7 +261,7 @@ export default function Chat() {
               aria-label={mic.listening ? 'Parar de ouvir' : 'Falar'}
               aria-pressed={mic.listening}
             >
-              🎙️
+              <Ic name="mic" size={24} />
             </button>
           )}
           <textarea
@@ -272,12 +274,12 @@ export default function Chat() {
                 send();
               }
             }}
-            placeholder={mic.listening ? 'Ouvindo…' : 'Escreva ou toque no 🎙️'}
+            placeholder={mic.listening ? 'Ouvindo…' : mic.supported ? 'Escreva ou fale' : 'Escreva aqui'}
             enterKeyHint="send"
             aria-label="Sua mensagem"
           />
-          <button className="btn send" onClick={send} disabled={busy || !input.trim()}>
-            Enviar
+          <button className="btn send" onClick={send} disabled={busy || !input.trim()} aria-label="Enviar">
+            <Ic name="send" size={24} />
           </button>
         </div>
       )}

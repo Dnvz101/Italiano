@@ -6,8 +6,8 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: 'Ascolto',
     start_url: '/',
     display: 'standalone',
-    background_color: '#f7faf9',
-    theme_color: '#f7faf9',
+    background_color: '#ffffff',
+    theme_color: '#ffffff',
     icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' }],
   };
 }

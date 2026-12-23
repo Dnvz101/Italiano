@@ -7,6 +7,7 @@ import bundledIt from '@/content/it.json';
 import bundledDe from '@/content/de.json';
 import bundledJa from '@/content/ja.json';
 import bundledEn from '@/content/en.json';
+import { Owl } from '@/components/ui';
 import { mergeLimits, type Limits, type Plan } from './plan';
 import type { Course, FullLesson, Household, Lyric, LyricLine, Phrase, Profile, Progress, Song, SongAnalysis } from '@/lib/types';
 
@@ -645,8 +646,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   if (loadError)
     return (
       <main>
-        <div className="card">
-          <h3>Não foi possível carregar</h3>
+        <div className="empty boot">
+          <Owl pose="preocupada" size={148} />
+          <h2>Não foi possível carregar</h2>
           <p className="mut">{loadError}</p>
           <button className="btn" onClick={() => load()}>
             Tentar de novo
@@ -657,9 +659,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   if (!data)
     return (
       <main>
-        <p className="mut" style={{ textAlign: 'center', marginTop: 80 }}>
-          Carregando…
-        </p>
+        <div className="empty boot" role="status">
+          <Owl size={132} />
+          <p className="mut">Carregando…</p>
+        </div>
       </main>
     );
 
